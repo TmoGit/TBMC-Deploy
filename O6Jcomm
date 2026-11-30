@@ -1,0 +1,68 @@
+# Commission 06J — SCADA Equipment Display Recovery and Mapping Verification
+
+## Objective
+
+Investigate and correct the regression affecting previously commissioned Room 815 UNICORN equipment graphics and verify that no cross-room equipment references have been introduced.
+
+## 1. UNICORN equipment recovery
+
+Target:
+
+- Room 815 AVA25 — Unicorn-2 — 172.16.81.70 — Avant3119961
+- Room 815 AVA150 — Unicorn-4 — 172.16.81.69 — Avant3124800
+
+Both OPC servers remain accessible through Quick Client. Both equipment graphics indicate source quality good, but process values and trend icons are no longer displayed.
+
+Compare the current effective tag configuration against the successful Commission 06B and 06D native exports.
+
+Inspect:
+
+- All 12 process parameter mappings.
+- Parameter enabled states.
+- KeyCPP reference paths and enabled states.
+- Equipment instance configuration.
+- Value quality and timestamps.
+- Level 2 and Level 3 graphic bindings.
+- Visibility expressions.
+- Changes introduced during subsequent historian commissions.
+- Potential loss of instance overrides following gateway restart or trial reset.
+
+Restore the previously successful permanent configuration where a regression is confirmed.
+
+Do not substitute simulated values or present unavailable instrument measurements as valid.
+
+## 2. Cross-room mapping verification
+
+Room 815 BRX5-01-02 currently displays AFOAMT, BASET and TEMP values despite its unavailable/disabled status.
+
+Trace these values to their exact source tag paths and OPC NodeIds.
+
+Compare them against Room 814 BRX5-02-02, which is intentionally integrated through MFCS_OPCUA.
+
+Determine whether the Room 815 graphic incorrectly references Room 814 equipment.
+
+Correct any confirmed cross-room reference without enabling uncommissioned equipment.
+
+## 3. Regression protection
+
+Preserve:
+
+- All working MFCS OPC mappings.
+- Both UNICORN server connections.
+- All successfully deployed historian settings.
+- Existing InfluxDB production provider.
+- Shared FAT-tested UDT definitions and graphics, except where a specific binding defect is demonstrated and a targeted correction is necessary.
+
+Capture a protected backup and native tag export before changes.
+
+## 4. Acceptance criteria
+
+- Both Room 815 AVANT equipment graphics correctly represent their configured sources and actual availability.
+- All 12 UNICORN parameter mappings remain permanently configured.
+- Room 814 MFCS equipment remains operational.
+- No incorrect cross-room equipment references.
+- Uncommissioned equipment does not display unrelated process values.
+- Existing working historian trends remain functional.
+- Configuration corrections and unresolved physical instrument dependencies are documented.
+
+Package results as TBMC-COM06J-SCADA-RECOVERY-Review.zip.
