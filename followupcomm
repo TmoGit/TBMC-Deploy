@@ -1,0 +1,15 @@
+Complete the remaining Commission 06J display initialization correction.
+
+Ensure equipment detail views initialize in an unavailable or pending-data state until the first successful availability and measurement-quality evaluation.
+
+Prevent placeholder or stale values from appearing during initial view loading.
+
+Preserve all 36 commissioned OPC parameter mappings, existing historian settings, equipment assignments and FAT-tested graphic layouts.
+
+Do not disable or revert permanently configured OPC tags when physical instruments are unavailable.
+
+Verify the correction for both Room 815 Avant equipment modules and the uncommissioned BRX5-01-02 equipment card.
+
+Document physical instrument verification as pending TBMC support and SAT.
+
+Close the software configuration portion of Commission 06J and generate the final review package.
