@@ -1,0 +1,19 @@
+Use the existing TBMC application's database-backed equipment claims and batch acquisition records to independently verify whether the following equipment modules are clear:
+
+- BRX5-01-01
+- BRX5-01-02
+- BRX50-01
+
+Reuse the existing project database connections and application query logic to perform this read-only verification.
+
+Distinguish native MFCS batch execution from active Ignition batch acquisition and reporting. Do not treat a running native MFCS batch alone as a blocker for read-only monitoring integration.
+
+For each equipment module confirmed clear, proceed immediately with the authorized native MergeOverwrite configuration deployment.
+
+Permanently align the SIM references to the verified OPC references, enable the applicable process parameters, KeyCPP references and historian settings.
+
+Do not reset equipment claims, terminate batches, write physical process values or restart services.
+
+If an equipment module has a conflicting claim or active Ignition acquisition, defer only that module and continue with the others.
+
+Complete Commission 06L and return the review ZIP with actual implementation results.
