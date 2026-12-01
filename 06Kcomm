@@ -1,0 +1,116 @@
+Commission 06K — TBMC MFCS Equipment Discovery and Network Architecture Reconciliation
+Project: TBMC Equipment Monitoring System
+Organization: Acropolis Engineers
+Date: 01 December 2026
+Revision: 00
+Execution mode: Read-only live discovery and offline engineering reconciliation
+Predecessors: 06C, 06D, 06J and 01 December MFCS recovery/Quick Client verification
+1. Objective
+Establish the current as-built MFCS server-to-equipment relationships for Rooms 814 and 815 and investigate the apparent cross-room association with Room 801. Reconcile the actual OPC UA unit inventory with the customer equipment spreadsheet, Network Architecture Rev C, existing Ignition equipment modules (EMs), UDT instances, Level 2 graphics and historian mappings.
+
+Produce an evidence-backed proposed Rev D architecture and a disposition for each discovered logical unit. Do not change the live deployment in this commission. Subsequent implementation commissions will be based on the approved reconciliation, not on room suffixes or assumptions about U01/U02 ordering.
+2. Field evidence and baseline
+On 01 December 2026, troubleshooting of the Room 815 MFCS OPC UA startup established that TCP 4841 was occupied, 4842 had no active listener at the time of diagnosis, and the configuration could retain port 4842. The Windows Application event from Sartorius.BioPAT.MFCS.Services on 815-MFCS-3DCU1.tbmc.local identified an invalid application instance certificate, subject CN=BioPAT_MFCS_OpcServer, in the OPC UA server's own PKI store. Subsequent Ignition Quick Client screenshots show Good quality for seven Unit.Name values on MFCS_OPCUA2 and three on MFCS_OPCUA. The exact recovery action, current listening port, certificate identity and batch continuity are not independently documented in those screenshots. Record available evidence; do not repeat the recovery or modify certificates.
+2.1 Server baseline
+Ignition connection	Hostname	Expected endpoint	Status / basis
+MFCS_OPCUA	814-dcu-m-bial	opc.tcp://172.16.81.50:4842/BioPAT_MFCS	Previously verified in Rev 02 report; three Good unit-name reads on 01 Dec; reverify current configuration
+MFCS_OPCUA2	815-MFCS-3DCU1.tbmc.local	opc.tcp://172.16.81.65:4842/BioPAT_MFCS	Hostname observed in Windows event; .65 and port 4842 are expected, not yet independently confirmed from current Ignition endpoint; seven Good unit-name reads
+
+
+Read actual configured endpoint URLs from Ignition. Do not assume the candidate endpoint or the hostname alone establishes IP, physical room or instrument identity. Keep the two aliases distinct; identical unit IDs across servers are not globally unique.
+2.2 Quick Client inventory — observed baseline
+The following names are transcribed from the screenshots; verify exact capitalization, spelling and suffixes through OPC reads. The displayed 11 monitored items consist of ten unit-name reads and one U03 batch-name read, not eleven units. All displayed qualities were Good. Static name or batch-name timestamps may be old; neither proves current acquisition of dynamic process values.
+Connection	Unit	Reported name (verify exact value)	Room indicated by name	Initial disposition
+MFCS_OPCUA	U01	Biostat B TWIN_L_814	814	Existing BRX5-02-01 candidate; preserve mapping and verify identity
+MFCS_OPCUA	U02	Biostat B TWIN_R_814	814	Existing BRX5-02-02 candidate; preserve mapping and verify identity
+MFCS_OPCUA	U03	Satoflow Smart_814	814	Previously discovered SARTOFLOW; scope hold
+MFCS_OPCUA2	U01	Biostat STR_801	801	Cross-room association or legacy name; physical identity/location unresolved
+MFCS_OPCUA2	U02	Biostat B TWIN_L_815	815	Candidate BRX5-01-01; physical asset verification required
+MFCS_OPCUA2	U03	Biostat B TWIN_R_815	815	Candidate BRX5-01-02; physical asset verification required
+MFCS_OPCUA2	U04	Sartoflow Smart_815	815	Additional discovered system; reconcile scope
+MFCS_OPCUA2	U05	Biostat STR_815	815	Candidate BRX50-01; confirm actual model, capacity and asset ID
+MFCS_OPCUA2	U06	Biostat B TWIN_R_815_2	815	Additional right twin channel candidate; reconcile physical system and scope
+MFCS_OPCUA2	U07	Biostat B TWIN_L_815_2	815	Additional left twin channel candidate; reconcile physical system and scope
+
+
+Important: The Room 815 primary twin candidates are U02 LEFT and U03 RIGHT, not U01/U02. The apparent second pair is U07 LEFT and U06 RIGHT. Treat both pairings as provisional until physical evidence is available. The ten logical units imply up to seven physical systems if the six twin channels form three actual paired systems, but the physical count is not yet verified.
+2.3 Existing deployment and design baseline
+- Room 814: existing BRX5-02-01 and BRX5-02-02 mappings use MFCS U01/U02 respectively. Prior Rev 02 report records 24 configured MFCS process parameters and history settings retained by 06J. Confirm this from current configuration; do not rewrite these mappings or regress live graphics.
+- Room 815: BRX5-01-01, BRX5-01-02 and BRX50-01 were pending MFCS mapping in the prior report. Verify the current deployment state rather than assuming they are unmapped or safe to change.
+- Network Architecture Rev C (13 Aug 2026) identifies MFCS hosts .10 (Room 801) and .65 (Room 815). Existing integration has established .50 as an MFCS workstation; reconcile the depicted .50 role with actual evidence. All abbreviated addresses refer to 172.16.81.x unless source evidence establishes otherwise.
+- Customer spreadsheet discrepancies: prior report flags row 23 (second Plasmid 5L room) and row 28 (second Gene Therapy 5L room). Verify the original sheet and preserve original values in the discrepancy register.
+- Existing UNICORN connections on .69 and .70, their mappings and unresolved equipment-side states are outside the live change scope of 06K. Preserve them and show their last verified server associations on the proposed architecture. Do not treat Good MFCS quality as evidence of UNICORN or Repligen completion.
+3. Execution boundaries — mandatory
+1. This is a discovery-only commission. Do not write OPC tags, setpoints, commands, recipes, batch records or configuration; do not acknowledge alarms, toggle instrument states or start/stop equipment.
+2. Do not restart MFCS services, OPC UA modules, SQL Server, workstations, Ignition, historians or UNICORN. Do not change security settings, certificates, private keys, firewall rules, TCP ports or licenses. Do not interfere with TCP 4841 or the MFCS OPC UA client PKI store.
+3. Do not create, enable, disable, rename, remap or delete live Ignition tags, UDTs, equipment modules, projects, scripts, history settings, database objects or connections. No new permanent subscriptions or historian backfill. Do not modify controlled customer source documents.
+4. Use existing authorized gateway access and current connections for low-impact, bounded read-only discovery. No subnet scans, port sweeps, broad device enumeration, forced certificate trust, or alternate network paths. If required access is unavailable, record BLOCKED and provide an exact operator-assisted read-only step.
+5. Preserve the working Room 814 graphics, all existing 24 MFCS history settings, existing UNICORN mappings and the recovered MFCS_OPCUA2 connection. Export or record existing configuration only through authorized read-only mechanisms. Do not expose credentials, private keys or session tokens in the review package.
+6. Active batches may be running. Limit requests to normal OPC reads/browses and approved metadata. Stop the affected discovery step if errors, degraded quality, equipment alarms, unexpected load or operator concerns arise. Record observations and escalate; do not perform remediation.
+4. Execute now
+4.1 Retrieve source documents and capture current baseline
+Locate the latest available controlled Network Architecture Rev C, original TBMC PAD Ignition Equipment list(1).xlsx, Digital Design Specification, Commission 06C/06D outputs, 06J closeout evidence, 30 Nov Rev 02 deployment report, existing Ignition project/tag exports and current gateway metadata. Use the source filenames/revisions actually available. Record retrieval time and source locations. If any source is inaccessible, state the limitation and continue without inventing values.
+
+Capture pre-discovery connection status and configuration evidence for both MFCS aliases and the existing UNICORN connections. Include actual configured host/port/path, connection state, OPC application URI and approved security mode/policy where exposed. Record the observed recovery event as a historical issue; do not copy certificate private keys or change server trust.
+4.2 Discover complete MFCS unit inventory
+Through each existing MFCS OPC UA connection, enumerate its exposed logical units under the vendor Units branch. Do not assume there are exactly ten: compare the full current enumeration with the screenshot baseline and account for any difference. Use exact namespace URI and identifier strings from browsing; do not hard-code a namespace index across servers.
+
+For every discovered unit, capture server alias, endpoint, application URI where available, exact unit NodeId and name value, quality/status, source and server timestamps where available, read time and timezone. Capture Unit.Type, device/controller association, instrument ID, model, capacity, serial/asset identifier and batch metadata only when actually exposed by the server or authorized local source. Use NOT EXPOSED/`UNKNOWN` when a field is absent. Record only the minimum batch metadata necessary for commissioning evidence; no batch record export.
+
+Maintain a unique composite key of server identity plus unit identifier; never join units solely by U01, name similarity, room suffix or the display name of an equipment module. Separate the workstation hosting the OPC UA endpoint, the MFCS logical unit, the actual equipment controller and the physical instrument/room.
+4.3 Verify dynamic data without writing
+For every unit, identify existing readable process parameters and select a small representative sample appropriate to the unit type (e.g., temperature, pH, DO, agitation, pressure or flow when present). Capture two or more normal-rate reads over a bounded interval of approximately 30–60 seconds through existing authorized interfaces. Avoid excessive polling and do not establish new permanent subscriptions.
+
+Record values, units, quality and available timestamps. Distinguish GOOD_STATIC_IDENTITY, GOOD_PROCESS_READ, LIVE_UPDATE_OBSERVED, STEADY_VALUE_NO_UPDATE_PROVEN, OFFLINE/NO_DATA and BLOCKED. A steady reading or unchanged timestamp is not automatically a failure. Good quality on a name tag does not establish live process data, physical identity, instrument online status, or batch continuity. If witness/operator evidence is needed, add it to the SAT follow-up register. Do not stimulate a process to create a changing value.
+4.4 Reconcile physical identity and room assignment
+Compare each discovered unit against the spreadsheet, drawing, DDS, prior commissions and current EM/UDT inventory. For each candidate, document the physical room, asset ID, equipment family, model/capacity, controller IP/serial if known, MFCS host, logical unit and supporting evidence. Preserve original spreadsheet row and design IP/role; do not silently correct them.
+
+Resolve where evidence permits and otherwise explicitly flag:
+- Room 814 U01/U02 against BRX5-02-01 and BRX5-02-02, including existing left/right graphics and history settings.
+- Room 814 U03 SARTOFLOW identity, location, intended scope and whether an existing module exists.
+- Room 815 U02/U03 against BRX5-01-01 and BRX5-01-02. Do not map to U01/U02 by analogy with Room 814.
+- Room 815 U05 against BRX50-01; confirm 50 L/STR3 and physical asset ID before recommending a definitive match.
+- Room 815 U04 SARTOFLOW, U06 right twin 2 and U07 left twin 2: determine whether they represent additional physical equipment, a duplicate/legacy logical configuration, existing planned scope or unapproved additions.
+- Room 815-hosted U01 Biostat STR_801: determine whether this is a genuine cross-room managed instrument, relocated equipment, an inactive/legacy configuration, or a naming error. Do not assign a physical room or specific STR capacity based on the suffix alone. Do not infer that the Room 801 MFCS .10 host has been retired, migrated or connected.
+Physical evidence hierarchy: witnessed asset/controller identification or authorized vendor configuration linking a serial/asset ID to a unit; then corroborated customer inventory and current controller association; then OPC name alone. Mark each association VERIFIED, PROVISIONAL, CONFLICT, UNMAPPED or BLOCKED, with explicit rationale and remaining evidence. Multiple room assignments or duplicate candidates must remain unresolved until evidence supports one disposition.
+4.5 Audit existing Ignition configuration
+Read existing EM/UDT instances, OPC bindings, parameter overrides, enabled states, Level 2 graphic bindings and history configuration for the affected equipment. Compare each actual source with the proposed association. Record parameter-level mappings, engineering units, history enablement/provider and any indirect binding resolution. Review the existing 24 Room 814 MFCS history settings against the prior 06J baseline, without changing history or claiming continuous data from configuration alone.
+
+Identify wrong server aliases, wrong unit IDs, left/right swaps, missing modules, duplicated bindings, namespace mismatches and unresolved graphic/reporting paths. For each discrepancy, document the current binding, proposed binding, evidence, affected components and potential operational/historian consequences. Mark proposed corrections as READY FOR SEPARATE IMPLEMENTATION, PENDING IDENTITY, SCOPE APPROVAL REQUIRED or NO CHANGE. Do not perform corrections during 06K.
+4.6 Prepare proposed network architecture Rev D
+Create an offline proposed logical integration drawing, clearly marked DRAFT / NOT APPROVED AS-BUILT. Preserve Rev C and do not overwrite the controlled drawing. Separate the TBMC network/Ignition layer, vendor workstation/OPC server layer, physical controller layer and room boundaries. Label confirmed hostnames, actual endpoint addresses/ports, logical units and room/asset evidence. Use distinct styling for verified vs provisional associations; show unresolved U01 cross-room association as dashed with explanation, not a definitive network link.
+
+Show the two actual MFCS connections separately. Retain existing UNICORN server associations and mark unverified roles as such; do not infer direct instrument IPs from workstation addresses. Carry forward Room 801 .10 and any other documented but unverified devices as design/pending references where relevant, not connected nodes. Avoid portraying logical OPC relationships as verified physical cable topology. Produce an editable offline source (Mermaid or SVG source, or a copy of the original drawing only if an approved editable tool is available) and a rendered PDF/PNG if supported. Otherwise provide a precise drawing redline schedule with source and proposed labels.
+4.7 Final verification and disposition
+Recheck both MFCS connection statuses and existing Room 814 mapping/graphics/history configuration after discovery. Record whether any changes occurred; expected live configuration changes = zero. If available, compare pre/post exports or normalized hashes; exclude expected dynamic metadata and record comparison method. Report any discrepancy immediately; do not auto-remediate.
+
+Prepare a concise client confirmation checklist focused on unresolved physical identities, exact server/controller associations, STR capacity, additional SARTOFLOW/twin scope and outstanding SAT evidence. Do not ask the client to reconfirm facts already established by authoritative evidence. Separate deployment readiness, physical identity confirmation and formal SAT/production acceptance.
+5. Required deliverables
+Create a timestamped review directory and package as TBMC-COM06K-MFCS-Reconciliation-YYYYMMDD-HHMM-Review.zip (include site/local timezone and UTC in manifest). Use the established TBMC commission artifact location if available; do not create artifacts inside the live gateway project or a production configuration directory.
+File	Required contents
+00-Execution-Summary.md	Actual work performed, scope, status by task, read-only confirmation, key discrepancies, proposed next commissions and blockers
+01-OPC-Connection-Inventory.csv	Alias, observed hostname/IP/port/path, application identity, status, security metadata, source, timestamp, verification status
+02-MFCS-Unit-Inventory.csv	Composite identity, exact raw name/NodeId, type, device/controller metadata, room indicated, candidate physical asset, quality/timestamps and evidence
+03-Process-Read-Verification.csv	Unit key, sample node, value/units, quality, timestamps, read time, dynamic verification disposition and evidence
+04-Equipment-Reconciliation.csv	Original design/spreadsheet entries, current OPC/EM/UDT associations, proposed matches, room and physical verification, scope and disposition
+05-Ignition-Binding-Audit.csv	Existing vs proposed binding at parameter level, graphic/history impacts, confidence, evidence and implementation disposition
+06-Network-Architecture-RevD-DRAFT.*	Offline editable logical drawing and rendered view where supported; otherwise detailed redline schedule
+07-Client-Confirmation-and-SAT-Pending.md	Specific unresolved identity, scope, network and witnessed-process questions, owner and acceptance evidence
+08-Proposed-Implementation-Scope.md	Recommended follow-up changes grouped by existing approved equipment vs scope additions; dependencies, risks and validation approach
+09-Pre-Post-Configuration-Verification.md	Read-only verification method, connection/mapping/history baseline and post-discovery comparison, any anomalies
+10-Evidence-Manifest.md	Source filenames/revisions, paths or identifiers, timestamps/timezones, evidence references, limitations and artifact inventory
+
+
+Include supporting sanitized read-only exports/screenshots in an evidence/ directory when available. Mark missing evidence explicitly rather than fabricating artifacts, physical identities, live readings or successful tests.
+6. Acceptance criteria
+06K is complete for engineering review when:
+- Both current MFCS endpoints and their enumerated logical inventories are documented, or each inaccessible item has an explicit blocker. The seven-plus-three screenshot baseline is reconciled to actual discovery.
+- Every discovered unit has a unique server/unit key, recorded evidence and an explicit physical identity/scope disposition, including unresolved units.
+- All existing Room 814 MFCS mappings/history settings and recovered Room 815 connection remain unchanged, with read-only evidence or clearly documented verification limits.
+- Proposed Room 815 primary mappings identify U02/U03/U05 as candidates only until corroborated; second twin and STR_801 ambiguities are not silently resolved.
+- Current vs proposed architecture and binding discrepancies are documented; Rev D is clearly a draft and no controlled drawing is overwritten.
+- Dynamic process verification and formal SAT are distinguished from Good identity reads. Any unverified instrument, missing metadata, unavailable source or pending scope approval is plainly identified.
+- No live configuration, equipment, batch, certificate, network or historian changes have been made by 06K.
+Use task statuses PASS, PARTIAL, BLOCKED or NOT APPLICABLE, with evidence. A completed review package is not a declaration that all physical identities are verified or that SAT has passed. Do not mark blocked work PASS. Stop after packaging the results and return the actual ZIP path, summary, outstanding decisions and recommended next commission. Do not automatically execute a follow-on commission.
+7. Proposed follow-on — not authorized by 06K
+Subject to review, commission 06L may implement the existing approved Room 815 BRX5-01-01, BRX5-01-02 and BRX50-01 mappings after their physical associations are confirmed. Any new UDTs/equipment modules for additional twin channels, SARTOFLOW systems or STR_801 require a separate scope disposition and implementation authorization. Preserve the existing Room 814 configuration unless a verified discrepancy requires an explicitly approved correction. No follow-on is authorized by this document.
