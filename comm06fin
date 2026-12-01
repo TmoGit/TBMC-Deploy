@@ -1,0 +1,18 @@
+API authentication is now confirmed working. Continue and complete Commission 06K.1 using the established API access.
+
+Do not stop after individual connectivity checks.
+
+1. Resolve both MFCS workstation hostnames to their actual IP addresses.
+2. Complete the OPC namespace enumeration for all ten MFCS logical units.
+3. Read representative process parameters, including temperature, pH, dissolved oxygen and agitation, where available.
+4. Verify the existing Room 814 equipment bindings and all 24 historian settings.
+5. Validate the 53-member Room 815 mapping matrix against actual available OPC node paths.
+6. Identify the exact changes required for Commission 06L to integrate U02, U03 and U05 into the existing Room 815 equipment modules.
+7. Update the Rev D network architecture with the verified server addresses and equipment associations.
+8. Produce the final consolidated review ZIP.
+
+Use supported Ignition scripting or Designer interfaces if the REST API does not expose the necessary OPC browsing and reading functions.
+
+Complete all unblocked work in this execution. Do not repeat previously completed discovery.
+
+Remain read-only. Preserve all existing mappings, graphics, historian settings and equipment operations. Do not initiate 06L implementation yet.
