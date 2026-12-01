@@ -1,0 +1,113 @@
+# Commission 06L — TBMC Room 815 Permanent Live OPC Integration
+
+**Execution mode:** Controlled implementation  
+**Predecessors:** 06A.1, 06A.2, 06J, 06K and 06K.1
+
+## 1. Objective
+
+Permanently convert the three existing Room 815 bioreactor equipment modules from simulated data references to live MFCS OPC UA references.
+
+Use the same successful implementation methodology previously applied to Room 814.
+
+Do not rebuild the existing equipment modules, graphics or UDT architecture.
+
+## 2. Implementation scope
+
+| Equipment module | OPC server | Target unit |
+|---|---|---|
+| BRX5-01-01 | MFCS_OPCUA2 | U02 — Biostat B TWIN_L_815 |
+| BRX5-01-02 | MFCS_OPCUA2 | U03 — Biostat B TWIN_R_815 |
+| BRX50-01 | MFCS_OPCUA2 | U05 — Biostat STR_815 |
+
+Confirmed endpoint:
+
+`opc.tcp://815-mfcs-3dcu1:4842/BioPAT_MFCS`
+
+## 3. Complete outstanding verification during preflight
+
+- Consume the existing 06K.1 review package and 53-member mapping matrix.
+- Reuse the authenticated Ignition API access.
+- Reference the successful Room 814 implementation to establish the actual tag configuration methodology.
+- Verify the target MFCS unit identities and exact process node paths through supported OPC browsing and reads.
+- Obtain physical asset confirmation before activating the associated module.
+- Capture current tag configuration, historian settings and rollback evidence.
+- If Designer assistance is required, consolidate the necessary operations into a single operator-assisted script or procedure.
+
+Do not repeat completed network discovery or generate another standalone discovery commission.
+
+Proceed independently for each equipment module that satisfies its verification prerequisites.
+
+## 4. Permanent SIM-to-OPC conversion
+
+For each verified equipment module:
+
+- Replace the existing simulated process data references with validated live OPC UA references.
+- Map all applicable process parameters exposed by the actual equipment, not just temperature.
+- Preserve existing tag names, data types, engineering units, KeyCPP references and downstream bindings.
+- Use instance-level configuration changes consistent with the previous successful implementation.
+- Enable the existing live SCADA graphics.
+- Leave verified live mappings permanently enabled and persisted.
+- Identify unsupported parameters explicitly. Do not fabricate OPC references or silently display simulated values as live measurements.
+
+Do not write setpoints, commands or process values to physical equipment.
+
+## 5. Historian integration
+
+Enable history for all eligible, verified live process parameters using the existing production Kymera historian and TBMC-Sensor-Data InfluxDB bucket.
+
+Follow the established Room 814 historian configuration.
+
+- Preserve existing historical records.
+- Record the SIM-to-live transition timestamp.
+- Verify that new history originates from live OPC values.
+- Verify retrieval through the existing SCADA trends.
+- Prevent simulated data from being presented as live process history.
+- Do not modify the existing historian provider or create another bucket.
+
+## 6. SCADA verification
+
+Verify each implemented equipment module:
+
+- OPC connectivity and tag quality.
+- Process values and timestamps.
+- Level 2 graphics.
+- KeyCPP displays.
+- Historical trends for eligible parameters.
+- Correct equipment identity.
+
+Where equipment is inactive, distinguish unavailable measurements from communication failures. Do not initiate equipment operation to generate test data.
+
+## 7. Mandatory safeguards
+
+- Preserve the existing Room 814 equipment mappings and 24 historian settings.
+- Preserve both Room 815 UNICORN integrations.
+- Do not modify shared UDT definitions unnecessarily.
+- Do not restart Ignition, MFCS or the OPC servers.
+- Do not disturb active batches or modify batch/reporting logic.
+- Use authorized configuration editing access. The existing read-only API key does not authorize configuration writes.
+- Keep additional equipment U01, U04, U06 and U07 on scope hold.
+
+## 8. Deliverables
+
+Produce a timestamped Commission 06L review ZIP containing:
+
+1. Execution summary.
+2. Verified equipment and OPC mapping matrix.
+3. Before-and-after tag configuration.
+4. SIM-to-OPC conversion register.
+5. Live parameter verification.
+6. Historian configuration and trend verification.
+7. SCADA screenshots.
+8. Rollback instructions.
+9. Outstanding physical verification and SAT items.
+10. Updated deployment status.
+
+## 9. Completion criteria
+
+Complete all independently verifiable implementation activities within this commission.
+
+Leave successfully validated live configurations permanently enabled. Do not automatically revert them to simulation.
+
+If a specific equipment module cannot be safely verified, retain its existing configuration, identify the exact blocker and continue with the remaining eligible modules.
+
+Do not declare formal SAT acceptance based solely on OPC connectivity.
