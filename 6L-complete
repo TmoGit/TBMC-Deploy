@@ -1,0 +1,71 @@
+# Commission 06L — Rev. 01 — Execute Permanent MFCS Tag Alignment
+
+Supersede the previous 06L execution approach. Do not initiate another discovery commission.
+
+## Objective
+
+Repeat the successful instance-level configuration methodology used in Commissions 06A, 06A.1 and 06A.2 for the Room 814 bioreactors.
+
+Review the actual prior execution scripts, configuration exports, property merges, deployment commands and review packages available in the local workspace. Reuse the previously successful configuration access and deployment mechanism.
+
+Do not introduce a new implementation mechanism unless the previous method is demonstrably unavailable.
+
+## Authorized targets
+
+- BRX5-01-01 → MFCS_OPCUA2 / U02 — Biostat B TWIN_L_815
+- BRX5-01-02 → MFCS_OPCUA2 / U03 — Biostat B TWIN_R_815
+- BRX50-01 → MFCS_OPCUA2 / U05 — Biostat STR_815
+
+Both MFCS OPC connections are confirmed healthy. The operator has independently verified the unit names in Ignition Quick Client.
+
+Use these associations as the provisional engineering configuration basis. Retain final physical asset verification as a SAT item. Stop the affected mapping if contradictory identity evidence is encountered.
+
+## Execute configuration alignment
+
+1. Export the current effective configurations of the working Room 814 BRX5-02-01 and BRX5-02-02 equipment instances.
+
+2. Extract the existing live OPC member mappings, namespace strings, valueSource, opcServer, opcItemPath, enabled state, scaling and historian properties.
+
+3. Locate the corresponding existing Room 815 equipment instance members.
+
+4. Translate the working OPC references to MFCS_OPCUA2 and the appropriate target unit identifier. Validate the translated references individually. Reuse the established MFCS naming pattern rather than requiring exhaustive namespace discovery.
+
+5. Apply the same property-limited instance configuration merge used during the successful Room 814 deployment.
+
+6. Convert the existing simulated references to permanent live OPC references.
+
+7. Enable all successfully validated process monitoring members and their existing graphic references.
+
+8. Apply the established Room 814 historian configuration to eligible verified live process parameters, retaining the existing production historian provider.
+
+9. Verify persisted tag configuration, OPC quality, available values, Level 2 graphics, KeyCPP references and historical acquisition.
+
+For BRX50-01, use the existing STR instance structure and verify applicable source parameters individually. Do not blindly copy the twin bioreactor parameter set.
+
+## Execution requirements
+
+- This is an implementation commission, not a discovery-only exercise.
+- Do not require complete enumeration of all ten MFCS units before proceeding.
+- Do not require additional confirmation of already-established server connectivity.
+- Reuse previous successful implementation scripts and tools.
+- Preserve the FAT-tested shared UDT definitions and existing graphics.
+- Preserve all Room 814 and UNICORN integrations.
+- Do not write physical OPC values or equipment commands.
+- Confirm that the configuration changes will not affect active batch acquisition or reporting before applying them.
+- Do not restart services.
+- Do not automatically revert successful mappings to SIM.
+- Report unsupported or unverified members individually and continue with independently verified members.
+
+Use authorized configuration editing access. Do not expand the read-only API key's privileges or bypass authentication.
+
+If the previous configuration deployment mechanism is unavailable, identify precisely what was used previously, why it is unavailable now, and the minimum operator intervention required.
+
+## Completion
+
+Leave successfully validated Room 815 process mappings permanently enabled.
+
+Produce the 06L review ZIP containing the actual configuration changes, parameter mapping register, quality verification, historian results, SCADA evidence and property-level rollback instructions.
+
+Separate engineering configuration completion from physical equipment SAT acceptance.
+
+Execute the authorized implementation now rather than returning another proposed implementation plan.
