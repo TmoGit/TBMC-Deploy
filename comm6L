@@ -1,0 +1,35 @@
+# Commission 06L — Final Graphic and Binding Verification
+
+The operator has confirmed that the three Room 815 upstream equipment graphics now display process values.
+
+Preserve all successfully deployed permanent OPC mappings.
+
+Investigate the following observed discrepancies:
+
+- Room 815 BRX5-01-02 process values disappear after navigating between room graphics, despite Good source quality.
+- Room 801 BRX5-01-01 displays process values despite its unavailable/disabled status.
+- Room 814 BRX5-02-02 and Room 815 BRX5-01-02 displayed identical temperature, AFOAMT and BASET readings.
+
+Trace the complete binding chain from each graphic through its KeyCPP reference, equipment instance, OPC server and OPC item path.
+
+Verify the following intended associations:
+
+- Room 814 BRX5-02-01: MFCS_OPCUA / U01.
+- Room 814 BRX5-02-02: MFCS_OPCUA / U02.
+- Room 815 BRX5-01-01: MFCS_OPCUA2 / U02.
+- Room 815 BRX5-01-02: MFCS_OPCUA2 / U03.
+- Room 815 BRX50-01: MFCS_OPCUA2 / U05.
+
+Verify that all graphics resolve full room-specific equipment paths. Check view parameters, reused component state, KeyCPP references and navigation behavior.
+
+Compare direct OPC values against the effective tag values and displayed values.
+
+Correct verified graphic binding defects without unnecessarily rebuilding shared components or modifying batch logic.
+
+Do not activate Room 801 or Room 805 equipment.
+
+Verify historical acquisition and trend retrieval for all newly commissioned eligible process parameters.
+
+Leave successful live configurations permanently enabled.
+
+Complete Commission 06L with actual mapping counts, historian verification, before/after evidence and remaining SAT deficiencies.
