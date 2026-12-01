@@ -1,0 +1,22 @@
+Transition directly to Commission 06L — permanent Room 815 SIM-to-OPC integration.
+
+Use the existing Room 814 implementation as the template.
+
+Target mappings:
+- BRX5-01-01 → MFCS_OPCUA2 / U02
+- BRX5-01-02 → MFCS_OPCUA2 / U03
+- BRX50-01 → MFCS_OPCUA2 / U05
+
+Complete outstanding OPC node and equipment identity verification as part of the implementation preflight.
+
+Use the authenticated API for supported operations and generate a single Designer script if necessary for the remaining operations.
+
+Permanently convert verified process parameter references from SIM to OPC, enable live graphics and configure eligible historian points.
+
+Preserve all existing Room 814 and UNICORN integrations.
+
+Do not write physical process values, restart services or interfere with running batches.
+
+Proceed with all verified and authorized mappings. Report individual blockers rather than stopping the entire commission.
+
+Produce the 06L review ZIP with configuration changes, verification results and rollback instructions.
