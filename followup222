@@ -1,0 +1,68 @@
+# Commission 06K.1 — MFCS Discovery Verification Closeout
+
+Continue Commission 06K using the existing review package and findings. Do not repeat completed documentation work.
+
+### 1. Resolve Ignition authentication
+
+- Review the successful gateway access methods used during Commissions 06A through 06J.
+- Identify the exact API endpoint and authentication mechanism returning HTTP 401.
+- Reuse existing authorized access or request one operator-assisted login if necessary.
+- If API access remains unavailable, use the authenticated Gateway interface or Ignition Designer to obtain the required evidence.
+- Do not change gateway security settings or expose credentials.
+
+### 2. Verify both MFCS connections
+
+Confirm actual configured endpoints, connection status and available units for:
+
+- MFCS_OPCUA — Room 814.
+- MFCS_OPCUA2 — Room 815.
+
+The operator has independently demonstrated Good quality Unit.Name reads for all ten reported units.
+
+### 3. Complete dynamic process verification
+
+For each available MFCS unit, identify and read representative process parameters using the actual OPC namespace.
+
+Record values, quality, engineering units and timestamps. Where equipment is operating, obtain repeated samples to establish current acquisition.
+
+Distinguish inactive equipment from failed communications.
+
+Do not write any OPC values or initiate equipment operations.
+
+### 4. Confirm existing and proposed mappings
+
+Preserve Room 814:
+
+- U01 — BRX5-02-01.
+- U02 — BRX5-02-02.
+- Existing 24 configured historian parameters.
+
+Verify proposed Room 815 mappings:
+
+- U02 — BRX5-01-01.
+- U03 — BRX5-01-02.
+- U05 — BRX50-01.
+
+Identify exact OPC node paths, corresponding equipment module and UDT member paths, existing bindings, and proposed implementation changes.
+
+Keep additional discovered equipment on scope hold.
+
+### 5. Finalize the 06K review package
+
+Update the existing reconciliation register, draft Rev D architecture and implementation recommendations using newly verified evidence.
+
+Include:
+
+- Actual OPC endpoints.
+- Complete unit inventory.
+- Dynamic read results.
+- Existing tag and historian configuration audit.
+- Proposed Room 815 mapping matrix.
+- Remaining physical equipment confirmation items.
+- Recommended 06L implementation scope.
+
+Produce a consolidated 06K.1 review ZIP.
+
+This commission remains read-only. Do not modify existing tags, UDTs, graphics, historian settings, OPC connections or MFCS services. Do not disturb active batches.
+
+Complete all unblocked verification activities before returning the final status.
