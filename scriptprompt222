@@ -1,0 +1,11 @@
+I have authenticated access to the Ignition Designer.
+
+Generate a complete, self-contained Jython script for me to execute in the Designer Script Console.
+
+The script shall enumerate both MFCS OPC servers, retrieve actual OPC node paths, sample available process values and verify the proposed Room 815 parameter mappings.
+
+Save the results to a JSON file outside the Git repository and provide the exact file location so you can consume the output.
+
+Do not require me to manually browse individual OPC tags. Remain read-only and preserve all existing configurations.
+
+Once I execute the script, complete 06K.1 and finalize the mapping matrix for permanent SIM-to-OPC conversion under Commission 06L.
