@@ -1,0 +1,22 @@
+I can provide an authenticated Ignition Designer Script Console.
+
+Generate a single, self-contained, read-only Jython script compatible with Ignition 8.3.4 that I can execute directly in the Designer Script Console.
+
+Use the supported system.opc.browseServer() and system.opc.readValues() functions to:
+
+- Enumerate MFCS_OPCUA and MFCS_OPCUA2.
+- Discover all ten MFCS logical units.
+- Capture actual OPC node paths and unit names.
+- Discover and sample available process parameters, including temperature, pH, DO and agitation.
+- Collect the evidence required to validate the 53-member Room 815 mapping matrix.
+- Inspect existing Room 814 tag references and historian settings.
+
+Use bounded browsing and batched reads to minimize server load.
+
+Save the results as JSON in the current TBMC deployment workspace so you can consume the results automatically.
+
+Provide the complete script and exact execution instructions. Do not require manual enumeration of individual OPC nodes.
+
+No tag writes, configuration changes, equipment commands or service restarts are permitted.
+
+Once I execute the script, consume its output and complete Commission 06K.1.
