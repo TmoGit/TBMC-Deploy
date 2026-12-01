@@ -1,0 +1,14 @@
+Before requiring manual Designer intervention, attempt direct read-only OPC UA discovery from the current commissioning workstation using the confirmed endpoints:
+
+- opc.tcp://814-dcu-m-bial:4842/BioPAT_MFCS
+- opc.tcp://815-mfcs-3dcu1:4842/BioPAT_MFCS
+
+Use the existing configured security and authentication settings.
+
+Combine direct OPC namespace discovery and process value reads with the authenticated Ignition REST API tag exports to validate the Room 815 mapping matrix.
+
+If direct OPC access is unavailable, generate a single Designer Script Console script for operator execution.
+
+Complete all remaining 06K.1 activities before returning. Do not modify live configurations or write OPC values.
+
+The objective is to prepare Commission 06L for permanent SIM-to-OPC conversion of BRX5-01-01, BRX5-01-02 and BRX50-01.
