@@ -1,0 +1,36 @@
+# Commission 06L.1 — SCADA Graphic Correction and Historian Closeout
+
+Continue from the completed 06L permanent OPC alignment. Do not repeat OPC discovery or equipment mapping.
+
+## Authorized implementation
+
+1. Back up the two affected Perspective resources.
+2. Deploy the existing offline-tested two-resource graphic correction using the supported selective resource import and publishing methodology.
+3. Correct the Room 815 right-twin display behavior and Room 801 disabled-equipment display guard.
+4. Preserve all existing OPC mappings, historian settings and KeyCPP references.
+
+## Runtime verification
+
+- Navigate repeatedly between Rooms 814, 815, 801 and 805.
+- Confirm that each graphic displays values from its correct room-qualified equipment instance.
+- Confirm that disabled equipment does not display unrelated live values.
+- Compare displayed measurements against current Ignition tag values.
+- Verify stored post-cutover history for all 40 configured MFCS process points using the existing production historian.
+- Verify trend retrieval through the existing SCADA application.
+- Distinguish configured history from confirmed stored samples.
+
+## Safeguards
+
+Do not modify OPC connections, shared UDT definitions, batch logic, equipment claims or physical process values.
+
+Preserve both UNICORN integrations.
+
+Do not activate Room 801 or Room 805 equipment.
+
+Leave all successfully commissioned live mappings permanently enabled.
+
+## Completion
+
+Return a consolidated 06L.1 review ZIP containing deployed resource changes, runtime graphic verification, historian verification by parameter, screenshots, rollback instructions and remaining SAT items.
+
+Complete the authorized deployment rather than returning another offline correction proposal.
