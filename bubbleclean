@@ -1,0 +1,132 @@
+# Commission 06N — Global Equipment Graphic Display Standardization
+
+## 1. Design correction
+
+The owner has clarified that suppression of parameter value bubbles was not an approved design decision.
+
+All configured process parameter display bubbles shall remain visible regardless of equipment availability, enabled state, OPC connection status, operating state or measurement quality.
+
+This requirement applies globally to all displayed equipment across the TBMC application.
+
+## 2. Scope
+
+Apply the standardized behavior to existing Level 2 equipment cards and Level 3 equipment detail displays across:
+
+- Room 801 — Biologics
+- Room 805 — Nucleic Acid
+- Room 814 — Plasmid
+- Room 815 — Gene Therapy
+
+Include all existing equipment types, including MFCS bioreactors, UNICORN chromatography systems, Repligen systems and analytical instruments.
+
+Do not activate or integrate previously uncommissioned equipment as part of this correction.
+
+## 3. Required graphic behavior
+
+For every configured parameter displayed on an equipment graphic:
+
+- Keep the parameter name visible.
+- Keep engineering units visible.
+- Keep the existing value bubble or detail value field visible.
+- Display the actual numeric value when valid.
+- Display No Data when a valid measurement is unavailable.
+- Display Bad Quality or Stale when applicable.
+- Accept legitimate zero measurements.
+- Never substitute simulated or default numeric values for unavailable live measurements.
+
+Remove quality-driven visibility suppression of existing parameter value components.
+
+Do not remove the approved equipment-level inventory and eligibility filtering rules.
+
+## 4. Equipment status indication
+
+Separate equipment communication status from individual measurement availability.
+
+Use clear equipment-level indications appropriate to the configured interface:
+
+- OPC Connected
+- OPC Disconnected
+- Communication Fault
+- Not Integrated
+- Disabled
+
+For UNICORN equipment, retain the Commission 06M.3 operating-state logic:
+
+- Idle / Ready
+- Method Run
+- Manual Run
+- Hold
+- Paused
+- Run State Unknown
+
+Retain detailed instrument connectivity and process availability diagnostics on the equipment detail screen.
+
+Do not infer an operating state from the absence of process data.
+
+## 5. Implementation approach
+
+Inspect the existing shared Perspective equipment cards, parameter components and quality-handling helpers.
+
+Implement the correction at the appropriate reusable component level rather than creating individual room-specific patches.
+
+Preserve the existing FAT-tested equipment graphic appearance, dimensions, icons, parameter labels, KeyCPP selections and navigation.
+
+Ensure status text is legible and does not overlap equipment icons or parameter labels.
+
+Preserve historical trend access for configured parameters independently of current data availability. Do not indicate that stored history exists unless verified.
+
+## 6. Protected functionality
+
+Preserve all existing:
+
+- Permanent OPC mappings.
+- MFCS and UNICORN connections.
+- Historian configurations.
+- UDT definitions and equipment hierarchy.
+- Batch acquisition and equipment claims.
+- Report generation.
+- Alarm and audit logic.
+- User permissions.
+
+Do not write physical process values or start instrument operations.
+
+The client access restriction for Unicorn-2 and workstation 172.16.81.70 remains in effect. Do not perform direct access, active reads, connection changes or instrument testing against that workstation. Verify its presentation logic using isolated test inputs.
+
+## 7. Automated regression verification
+
+Preserve the 38 previously passing Commission 07 regression tests.
+
+Add global display tests confirming:
+
+- Parameter bubbles remain visible for disabled equipment.
+- Parameter bubbles remain visible during communication faults.
+- Parameter bubbles remain visible for Good_NoData.
+- Valid measurements display correctly.
+- Valid zero values display correctly.
+- Partial availability does not suppress other parameters.
+- Idle and running UNICORN states display correctly.
+- Status labels remain legible.
+- Room navigation does not cause cross-room binding errors.
+- Existing configured historical trends remain accessible.
+
+Use isolated synthetic inputs where physical data is unavailable.
+
+## 8. Deployment and evidence
+
+Publish the verified shared graphic corrections permanently.
+
+Automatically capture before-and-after screenshots of all four Level 2 room screens and representative Level 3 equipment detail screens.
+
+Produce a Commission 06N review ZIP containing:
+
+- Global display standard.
+- Modified resource inventory.
+- Before-and-after configuration differences.
+- Automated regression results.
+- Runtime screenshots.
+- Protected configuration verification.
+- Rollback instructions.
+
+Update the Commission 07 automated SAT test suite and prepare the corresponding Design Specification amendment.
+
+Do not return another equipment-specific correction proposal. Complete the global graphic standardization.
