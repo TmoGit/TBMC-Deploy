@@ -1,0 +1,812 @@
+# TBMC Commission 06Q
+## Pre-SAT Application Remediation and Automated Verification
+
+**Revision:** 00  
+**Environment:** TP-IGN01 — 172.16.81.201  
+**Project:** TBMC Equipment Monitoring System  
+**Execution mode:** Diagnose, remediate, deploy, verify and document  
+**Predecessor baseline:** Commission 06P.1 and current published TBMC application
+
+---
+
+## 1. Objective
+
+Perform a comprehensive pre-SAT application remediation exercise against the current deployed TBMC Equipment Monitoring System.
+
+Address the application deficiencies and independent engineering activities identified during the reassessment of the November 23, 2026 development SAT.
+
+Complete all independently executable engineering work without waiting for the remaining physical equipment integrations.
+
+This is an implementation and verification commission, not a planning-only or discovery-only exercise.
+
+For each original deficiency:
+
+1. Reproduce or independently evaluate the original finding against the current application.
+2. Determine whether the deficiency still exists.
+3. Identify its actual root cause.
+4. Implement an authorized correction where required.
+5. Execute focused and regression tests.
+6. Automatically collect objective evidence.
+7. Update the deficiency disposition and automated SAT coverage.
+
+Do not modify functionality that already satisfies its approved requirements.
+
+---
+
+## 2. Controlling documents and evidence
+
+Locate and review the actual project documents and previous commissioning packages, including:
+
+- SAT-TBMC-001 Rev. 02.
+- November 23 development SAT execution package: TBMC-SAT-20261123-234928.
+- Original SAT-STEP-RESULTS.csv.
+- Original SAT-DEFICIENCIES.csv.
+- Acropolis Development SAT Status Report Rev. 02.
+- Previously prepared Pre-SAT Remediation and Historian Verification Commission.
+- Current Digital Design Specification.
+- FAT protocol and execution evidence.
+- Applicable change orders and approved requirement clarifications.
+- Commission 06L.1.
+- Commissions 06M through 06M.3.
+- Commissions 06N and 06N.1.
+- Commissions 06P and 06P.1.
+- Commission 07 automated SAT framework and existing regression tests.
+- Current published Ignition project and native configuration exports.
+
+Preserve the original November 23 SAT execution results.
+
+Do not overwrite original failures, change approved acceptance criteria, fabricate test results or declare formal SAT acceptance.
+
+Where the original SAT or DDS conflicts with the current approved design, prepare a controlled amendment and identify the required approval.
+
+---
+
+## 3. Baseline preservation and execution safeguards
+
+Before implementing corrections:
+
+- Export the current published TBMC project.
+- Capture affected project resources, scripts, named queries, report definitions and tag configurations.
+- Record current software versions and project revision.
+- Capture the current runtime application baseline.
+- Review database-backed equipment claims and batch acquisition records.
+- Identify active, loaded and historical production batch dependencies.
+- Establish rollback instructions for each proposed correction.
+
+Use an authorized isolated application and database fixture for tests involving batch creation, state transitions, equipment claims, alarm generation, report execution and failure injection.
+
+Use production only for authorized read-only verification and controlled deployment of independently validated corrections.
+
+Do not create test batches against real production equipment.
+
+Do not terminate, archive, release or modify existing client batches or equipment claims.
+
+Preserve existing LOADED claims unless separately authorized.
+
+Do not write physical process values, start instrument methods or command equipment.
+
+### Client access restriction
+
+Workstation 172.16.81.70 / Unicorn-2 remains under client access restriction.
+
+Do not access, actively browse, read, reconnect, restart, disable or reconfigure this workstation or its OPC connection.
+
+Use isolated inputs for associated presentation regression tests.
+
+---
+
+## 4. Work package A — Batch Abort functionality
+
+**Deficiency:** DEF-013  
+**Priority:** High
+
+Original finding: Confirming Abort completed the batch rather than establishing the intended aborted terminal state.
+
+### Diagnose
+
+Trace the complete batch lifecycle implementation, including:
+
+- Perspective button actions.
+- Confirmation dialogs.
+- Project script handlers.
+- Named queries.
+- Database state transitions.
+- Runtime batch identity.
+- Equipment claims.
+- Historical acquisition state.
+- Audit events.
+- Report generation.
+
+Determine whether Abort and Complete incorrectly share the same terminal-state logic.
+
+### Correct
+
+Implement the approved Abort semantics without modifying legitimate Complete behavior.
+
+Ensure that an authorized Abort action:
+
+- Establishes the approved aborted terminal state.
+- Records the correct terminal timestamp.
+- Preserves batch identity and prior history.
+- Stops the associated application acquisition according to approved requirements.
+- Releases only equipment claims belonging to the affected runtime instance, where required by approved semantics.
+- Records the correct audit event.
+- Preserves historical measurements collected before termination.
+- Produces the correct reporting disposition.
+
+Do not interpret application-level Abort as a command to stop physical equipment.
+
+### Verify
+
+Using isolated test runs, exercise:
+
+- Start followed by Complete.
+- Start followed by Abort.
+- Hold followed by Abort, where permitted.
+- Cancelled Abort confirmation.
+- Repeated Abort.
+- Attempted action after terminal state.
+- Application refresh and reconnect after Abort.
+- Correct claim release.
+- Correct audit identity and report status.
+
+Capture screenshots, SQL readbacks, audit records and generated reports.
+
+Pass only when the resulting application, database and audit states agree with the approved transition requirements.
+
+---
+
+## 5. Work package B — Runtime batch UID integrity
+
+**Deficiency:** DEF-014  
+**Priority:** High
+
+Original finding: Loading a second run using the same saved batch setup overwrote the first run's audit UID.
+
+### Diagnose
+
+Trace the relationship between:
+
+- Saved batch setup identity.
+- Batch name.
+- User-entered batch identifier.
+- Unique runtime execution UID.
+- Database primary and foreign keys.
+- Equipment claims.
+- Session variables.
+- Audit records.
+- Historical acquisition.
+- Report parameters and cached report identity.
+
+Determine where mutable setup or session-level information is being used instead of immutable runtime execution identity.
+
+### Correct
+
+Establish or preserve an immutable unique identifier for each runtime batch execution.
+
+Ensure that subsequent loads of the same setup cannot overwrite or reassign earlier execution identities.
+
+Apply the correct runtime identity consistently throughout the existing application.
+
+Do not rewrite historical batch identifiers or audit records as part of this correction.
+
+If a schema modification is demonstrably required, prepare a controlled migration and impact assessment for separate approval before applying it to production.
+
+### Verify
+
+Create two isolated executions using the same saved setup and displayed batch name.
+
+Verify that:
+
+- Runtime UIDs are distinct.
+- Both executions remain independently retrievable.
+- Existing audit events retain their original runtime UID.
+- Equipment claims resolve to the correct execution.
+- Historical acquisition is attributed to the correct execution.
+- Refresh, logout and reconnect do not change runtime identity.
+- Terminating one execution does not modify another execution.
+
+Repeat using representative concurrent sessions where the isolated environment supports them.
+
+Record database evidence and before-and-after application screenshots.
+
+---
+
+## 6. Work package C — Batch report identity and integrity
+
+**Deficiencies:** DEF-015 and related DEF-019  
+**Priority:** High
+
+Original finding: Reports generated for two same-name batches did not include an explicit unique runtime execution identifier.
+
+### Diagnose
+
+Inspect the current report resources, report parameter bindings, database queries, historian queries and report-cache generation.
+
+Determine whether reports are selected by:
+
+- Batch name.
+- Saved setup.
+- User-entered batch ID.
+- Runtime UID.
+- Historical time range.
+
+Compare the implementation against the approved DDS, FAT, change orders and SAT requirements.
+
+### Correct
+
+Ensure that each generated report is unambiguously associated with the correct runtime execution.
+
+Include a visible unique execution identifier in the appropriate report header or identification section.
+
+Preserve the approved report layout and bilingual content.
+
+Ensure the report uses the correct:
+
+- Batch identity.
+- Runtime execution identifier.
+- Equipment associations.
+- Start and end timestamps.
+- Terminal state.
+- Historical query window.
+- Applicable audit and event records.
+
+Do not alter approved report content or acceptance requirements without a documented basis.
+
+### Verify
+
+Generate actual PDFs for at least two same-name isolated executions with distinct runtime UIDs.
+
+Verify:
+
+- Unique report identification.
+- Correct historical time ranges.
+- Correct equipment and parameter attribution.
+- Correct Complete versus Abort disposition.
+- Correct report retrieval after refresh.
+- Absence of cross-run data contamination.
+- Correct report-cache identity.
+- Appropriate handling of missing or unavailable historical samples.
+
+Automatically extract PDF text and render representative report pages for visual verification.
+
+Record the generated PDFs, screenshots and underlying query results.
+
+Prepare a controlled reconciliation for unresolved FAT/DDS/SAT report wording and historical card-ID requirements.
+
+---
+
+## 7. Work package D — Batch control graphic accessibility
+
+**Deficiency:** DEF-012  
+**Priority:** Medium
+
+Original finding: A gauge SVG overlay obstructed pointer access to HOLD and ABORT controls.
+
+### Diagnose
+
+Inspect the actual published Perspective batch control resources.
+
+Identify:
+
+- SVG overlay bounds.
+- Component layering.
+- Z-order.
+- Pointer event handling.
+- Responsive layout behavior.
+- Button enabled-state bindings.
+- Confirmation-dialog behavior.
+
+### Correct
+
+Correct verified hit-target and overlay defects without redesigning the approved batch controls.
+
+Preserve role-based permissions and state-dependent button enablement.
+
+### Verify
+
+Automatically exercise the actual visible controls rather than invoking only their underlying scripts.
+
+Test:
+
+- Mouse/pointer interaction.
+- Touch interaction where supported.
+- Keyboard navigation.
+- HOLD.
+- ABORT.
+- Confirmation and cancellation.
+- Disabled-state behavior.
+- Representative supported viewport sizes.
+
+Verify corresponding database and audit results in the isolated test environment.
+
+Capture actual screenshots of the controls and automated browser interaction evidence.
+
+---
+
+## 8. Work package E — Equipment claims and failure handling
+
+**Deficiency:** DEF-018  
+**Related deficiency:** DEF-016  
+**Priority:** High
+
+Develop or recover an isolated, UI-compatible equipment claim and batch failure-testing fixture.
+
+The fixture shall not command real equipment or modify production batch records.
+
+### Equipment claim verification
+
+Exercise:
+
+- Two executions requesting the same equipment.
+- Two executions requesting different equipment.
+- Partial equipment claim conflicts.
+- Repeated claim attempts.
+- Simultaneous requests from separate authorized sessions.
+- Claim preservation through refresh and reconnect.
+- Claim release after approved terminal transitions.
+- Aborted or rejected load operations.
+- Stale session recovery according to approved policy.
+
+Ensure claim ownership remains associated with the correct immutable runtime execution identity.
+
+Prevent one execution from releasing equipment owned by another.
+
+### Failure-injection verification
+
+In the isolated environment, exercise representative:
+
+- Database transaction failures.
+- Interrupted application requests.
+- Historian query failures.
+- Missing report inputs.
+- Report generation failures.
+- Partial workflow failures.
+
+Verify that the application reports failures accurately and does not silently establish successful batch states.
+
+Check transaction integrity, cleanup behavior and audit consistency.
+
+### State-transition policy
+
+Prepare a matrix covering approved and proposed transitions, including:
+
+- Idle / Loaded.
+- Start.
+- Running.
+- Hold.
+- Resume, if applicable.
+- Complete.
+- Abort.
+- Archive.
+- Repeated and invalid actions.
+
+Identify which semantics are supported by approved documents and which require a process-owner decision.
+
+Implement confirmed defects against approved requirements only.
+
+Do not invent unapproved transition or audit policies to make a test pass.
+
+---
+
+## 9. Work package F — Global equipment data-quality verification
+
+**Deficiency:** DEF-027  
+**Priority:** Medium
+
+Verify the previously implemented Commission 06M, 06M.3, 06N and 06N.1 corrections.
+
+Do not initiate another graphic redesign.
+
+### Global display requirements
+
+Across all existing Level 2 and Level 3 equipment graphics:
+
+- Keep configured parameter labels visible.
+- Keep engineering units visible.
+- Keep parameter value bubbles visible.
+- Display valid measurements.
+- Display legitimate zero values.
+- Display No Data or the approved quality indication when valid measurements are unavailable.
+- Independently display connection status.
+- Preserve room-qualified equipment references.
+- Preserve configured historical trend navigation.
+- Prevent invalid or retained values from appearing as live process measurements.
+
+### UNICORN behavior
+
+Preserve the established run-aware logic:
+
+- OPC connectivity.
+- Physical instrument connectivity.
+- Idle / Ready.
+- Method Run.
+- Manual Run.
+- Hold.
+- Pause.
+- Unknown operating state.
+
+Do not apply UNICORN-specific run-state or freshness logic globally to MFCS or unrelated equipment types.
+
+### Verify
+
+Execute isolated quality-state tests for:
+
+- Valid changing measurements.
+- Valid unchanged measurements.
+- Valid zero.
+- Partial availability.
+- Null data.
+- Good_NoData.
+- Bad quality.
+- Stale data.
+- Communication failure.
+- Disabled equipment.
+- Unintegrated equipment.
+- Retained previous-run data.
+
+Navigate all four room graphics and representative equipment detail screens.
+
+Confirm that unavailable values cannot suppress their display bubbles.
+
+Perform actual runtime read-only verification of the five commissioned MFCS modules.
+
+Compare the displayed values against the actual Ignition runtime values.
+
+Preserve all existing verified equipment mappings.
+
+---
+
+## 10. Work package G — Historian authorization, recovery and integrity
+
+**Deficiencies:** DEF-008, DEF-025 and DEF-026  
+**Priority:** High
+
+Use Commission 06P.1 as the established production historian baseline.
+
+The previous engineering verification demonstrated:
+
+- 64 of 64 MFCS process parameters acquiring history.
+- 79 of 79 SCADA trend checks rendering.
+- Five-second historical evaluation.
+- Sixty-second configured maximum historical sample age.
+- Fifteen-minute default trend window.
+- Existing Kymera/InfluxDB infrastructure retained.
+
+Do not reopen or unnecessarily modify this successful configuration.
+
+### Authorization verification
+
+Inspect available sanitized historian configuration and authorization metadata.
+
+Determine:
+
+- Configured historian provider.
+- Existing InfluxDB endpoint.
+- Organization and bucket association.
+- Integration credential identity, where authorized.
+- Available authorization scope evidence.
+- Purpose and disposition of historical test authorizations.
+
+Do not print, export or embed credential values in review packages.
+
+Do not interpret successful database access as proof of least-privilege authorization.
+
+Document any remaining administrator-only verification separately.
+
+### Historical recovery
+
+Using an existing approved isolated historian fixture, where available, verify:
+
+- Successful historical acquisition.
+- Provider interruption and recovery.
+- Store-and-forward or equivalent supported recovery behavior.
+- Historical query recovery.
+- Correct handling of invalid measurements.
+- Prevention of duplicate records.
+- Preservation of historical identity.
+
+Do not interrupt the production historian.
+
+Do not inject synthetic measurements into the production bucket.
+
+If no approved isolated historian fixture exists, prepare the executable recovery test and mark execution blocked rather than simulate a passing result.
+
+### Production regression verification
+
+Independently verify the existing 64 MFCS historical series using authorized read-only queries.
+
+Confirm:
+
+- Recurring valid samples.
+- Constant-value acquisition.
+- Legitimate zero-value acquisition.
+- Correct equipment attribution.
+- Expected sampling intervals.
+- Historical query availability.
+- Fifteen-minute default trend behavior.
+
+Reuse the successful Commission 06P.1 automated test tools.
+
+### InfluxDB restriction
+
+No InfluxDB server configuration changes are authorized.
+
+Do not modify:
+
+- Server configuration.
+- Bucket configuration.
+- Retention.
+- Credentials or tokens.
+- Authorization definitions.
+- Firewall or network settings.
+- Existing historical records.
+
+Do not delete historical test authorizations without separate approval.
+
+---
+
+## 11. Work package H — Time synchronization verification
+
+**Deficiency:** DEF-009  
+**Priority:** Medium
+
+Perform read-only time synchronization diagnostics using available authorized access.
+
+Evaluate:
+
+- Ignition server time.
+- Windows time service configuration.
+- Configured NTP or domain time source.
+- Ignition Gateway timezone.
+- Application display timezone.
+- Database time and timezone handling.
+- InfluxDB UTC timestamp handling.
+- Available OPC source and server timestamps.
+- Audit-event timestamps.
+- Batch start and end timestamps.
+- Report timestamp formatting.
+
+Capture simultaneous or closely paired time observations and calculate observed offsets.
+
+Distinguish clock skew from legitimate differences in timezone presentation.
+
+Use approved time tolerances where available.
+
+Where no approved tolerance exists, propose a technically justified tolerance for review rather than declare compliance.
+
+Do not change system clocks, NTP configuration, timezones or Windows service configuration during this commission without separate authorization.
+
+Do not access restricted vendor workstations.
+
+---
+
+## 12. Work package I — Automated SAT harness expansion
+
+Extend the existing Commission 07 automated SAT framework.
+
+Do not create an unrelated parallel testing framework.
+
+Reuse the successful mechanisms established during Commissions 06M, 06N and 06P.1, including:
+
+- Automated browser navigation.
+- Runtime screenshot capture.
+- Ignition Script Console diagnostics.
+- Authorized Gateway API queries.
+- SQL readback.
+- Historian verification.
+- Configuration comparison.
+- PDF text extraction and rendering.
+- Isolated logic regression tests.
+
+### Requirements traceability
+
+Build or update a traceability matrix linking:
+
+- Original SAT test number.
+- Original TC/AC reference.
+- Original deficiency ID.
+- Current test implementation.
+- Expected result.
+- Actual result.
+- Evidence files.
+- Execution environment.
+- Remaining prerequisite.
+- Independent verification requirement.
+
+Preserve all 99 original SAT acceptance criteria.
+
+Additional regression tests shall supplement, not replace, the controlled SAT protocol.
+
+### Automated execution
+
+Execute all currently eligible application regression tests as part of 06Q.
+
+Develop reusable automated tests for any currently blocked criteria.
+
+Classify every test as:
+
+- PASS.
+- FAIL.
+- BLOCKED.
+- DEFERRED.
+- NOT RUN.
+- Proposed N/A requiring approval.
+
+Keep isolated software tests, actual runtime tests and physical equipment tests distinguishable.
+
+A passing synthetic logic test shall not be represented as a passed physical equipment SAT.
+
+### Evidence requirements
+
+Automatically record:
+
+- Test ID and execution attempt.
+- Start and completion timestamps.
+- Expected and observed behavior.
+- Actual application screenshots.
+- Before-and-after configuration evidence.
+- Database query results.
+- Audit records.
+- Historical query results.
+- Generated PDF reports.
+- Failure details.
+- Relevant configuration versions and hashes.
+
+Use unique evidence filenames.
+
+Preserve all failed attempts and subsequent retests.
+
+Record evidence file hashes and maintain an indexed evidence manifest.
+
+---
+
+## 13. Controlled deployment
+
+Before publishing each correction:
+
+1. Establish the actual defect.
+2. Identify the minimum required resource changes.
+3. Capture a protected rollback baseline.
+4. Verify the correction in the authorized isolated environment.
+5. Execute relevant regression tests.
+6. Confirm production deployment authorization and absence of conflicting acquisition or batch dependencies.
+7. Publish the narrowly scoped correction using the established deployment methodology.
+8. Verify published resource integrity.
+9. Perform authorized non-disruptive production readback.
+10. Capture actual runtime evidence.
+
+Do not restart Ignition or vendor services unnecessarily.
+
+If a correction requires an unapproved schema migration, production outage, credential change or destructive recovery test, isolate that activity and continue the remaining work packages.
+
+Restore the affected resources if post-deployment verification identifies a material regression.
+
+Preserve all successfully commissioned equipment integrations and historian functionality.
+
+---
+
+## 14. Mandatory regression baseline
+
+The following existing capabilities must remain intact:
+
+- Five integrated MFCS equipment modules.
+- All 64 MFCS process mappings.
+- All 64 verified historical series.
+- All 79 verified MFCS trend checks.
+- Fifteen-minute default trend window.
+- Permanent instance-level OPC mappings.
+- Global visible parameter bubbles.
+- Independent connection and quality status.
+- UNICORN run-state awareness.
+- Room-qualified equipment bindings.
+- Existing security and access restrictions.
+- Existing production batch records.
+- Existing equipment claims.
+- Existing historical records.
+
+Preserve the complete current regression suite, including the previously passing UNICORN operating-state and data-quality tests.
+
+Report actual regression counts from the current suite rather than assuming previously reported counts remain unchanged.
+
+---
+
+## 15. Documentation updates
+
+Prepare a proposed Design Specification amendment covering verified implementation changes related to:
+
+- Batch lifecycle state transitions.
+- Runtime execution identity.
+- Equipment claim ownership.
+- Batch Abort and Complete behavior.
+- Audit event attribution.
+- Report execution identity.
+- Equipment data-quality behavior.
+- Historian sampling and retrieval.
+- Time synchronization and timestamp handling.
+- Automated test and evidence methodology.
+
+Automatically capture representative application screenshots for later insertion into the controlled DS.
+
+Do not finalize or approve the controlled DS during this commission.
+
+Prepare SAT redline candidates for legitimate design or requirement changes, including any criteria affected by the implemented native MFCS OPC UA architecture.
+
+Preserve existing requirement identifiers and traceability.
+
+---
+
+## 16. Required deliverables
+
+Produce a timestamped review package:
+
+TBMC-COM06Q-PreSAT-Application-Remediation-Review.zip
+
+Include:
+
+01 — Commission Execution Summary  
+02 — Original SAT Baseline Reconciliation  
+03 — DEF Remediation Matrix  
+04 — Batch Abort Verification  
+05 — Runtime UID Integrity Verification  
+06 — Batch Report Verification  
+07 — Graphic Control Accessibility Verification  
+08 — Equipment Claim and Failure-Test Results  
+09 — Equipment Quality Regression Results  
+10 — Historian Authorization and Recovery Assessment  
+11 — Time Synchronization Assessment  
+12 — Automated SAT Traceability Matrix  
+13 — Automated Test Scripts  
+14 — Complete Test Results CSV  
+15 — Screenshot and Evidence Repository  
+16 — Generated Report PDFs  
+17 — Before-and-After Configuration Differences  
+18 — Protected Configuration Verification  
+19 — Rollback Instructions  
+20 — DS Amendment and SAT Redline Candidates  
+21 — Remaining Client Dependencies  
+22 — Remaining Acropolis Engineering Actions  
+23 — Evidence Index and SHA-256 Manifest
+
+The deficiency matrix shall reconcile each of the original 26 pre-SAT items, including items outside the immediate remediation scope.
+
+For each original deficiency, record:
+
+- Original finding.
+- Current observed condition.
+- Actual root cause, where established.
+- Correction performed.
+- Test results.
+- Evidence references.
+- Proposed current disposition.
+- Remaining owner or dependency.
+- Formal SAT retest requirements.
+
+Keep permanent licensing under the separate Acropolis production-release activity.
+
+---
+
+## 17. Completion criteria
+
+Commission 06Q shall be considered engineering-complete when:
+
+- Every scoped deficiency has been independently investigated.
+- Confirmed defects with authorized corrective actions have been corrected and deployed.
+- Corrected functionality has been objectively retested.
+- Existing commissioned functionality has been preserved.
+- Automated tests and evidence collection are reusable.
+- All unresolved deficiencies have specific documented blockers.
+- Remaining client actions are clearly separated from Acropolis engineering actions.
+- No production equipment, batch records or historical records have been compromised.
+
+Do not return only an implementation plan.
+
+Do not stop the entire commission because one work package requires client approval or an unavailable test fixture.
+
+Complete all independent authorized engineering activities.
+
+Do not claim formal SAT acceptance.
+
+The resulting package shall become the engineering baseline for the subsequent Commission 07 automated SAT dry run.
+
+**END OF COMMISSION 06Q**
