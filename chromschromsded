@@ -1,0 +1,97 @@
+# Commission 06M.3 — UNICORN Run-State Awareness and SCADA Alignment
+
+## 1. Objective
+
+Align the UNICORN equipment monitoring graphics with Cytiva's run-oriented OPC data architecture.
+
+Extend the successfully deployed 06M.2 graphics to distinguish OPC connectivity, instrument connectivity, instrument operating state and individual process data availability.
+
+Implement the correction permanently for Room 815 AVA150 / Unicorn-4.
+
+## 2. Operating-state acquisition
+
+Using the existing Unicorn-4 OPC connection, identify and verify the vendor-supported read-only nodes for:
+
+- RunState
+- InstrumentConnection
+- InstrumentStatusConnection
+- Current method name, if available
+
+Confirm the exact node identifiers, data types and state enumerations against the installed UNICORN OPC Server version.
+
+Create dedicated read-only status tags where necessary. Avoid repeated synchronous OPC reads from graphic transforms.
+
+## 3. Graphic modifications
+
+Update the existing Level 2 equipment card and Level 3 equipment detail screen to display:
+
+- OPC Connected, Disconnected or Faulted.
+- Instrument Connected, Disconnected or Unknown.
+- Idle / Ready, Method Run, Manual Run, Hold, Paused or other verified vendor-defined operating states.
+- Process data availability.
+
+Provide a green visual running indication during a confirmed Method Run or Manual Run, with a neutral indication when idle and an amber indication when held, paused or unknown.
+
+Display the current method name on the detail graphic when available and valid.
+
+Preserve existing graphic dimensions, equipment icons, KeyCPP selections and navigation.
+
+## 4. Process data handling
+
+- Display valid individual measurements independently of run state.
+- Display No Run Data when the instrument is confirmed idle and process measurements are unavailable.
+- Display No Data when process measurements and operating state are unavailable.
+- Accept valid zero measurements.
+- Reject Good_NoData as a current process measurement.
+- Do not classify unchanged valid measurements as stale solely because their source timestamps have not changed.
+- Do not carry previous run measurements forward as current live data.
+- Preserve access to configured historical trends after a run completes.
+
+Do not remap RunData parameters to PictureData, DiscreteData or other branches without verified technical justification.
+
+## 5. Reusable implementation
+
+Develop the operating-state logic as a reusable UNICORN equipment-monitoring capability suitable for subsequent Avant integrations.
+
+Activate it only for Room 815 AVA150 during this commission.
+
+Do not access, test, reconfigure or otherwise disturb Unicorn-2 / workstation 172.16.81.70 while the client access restriction remains active.
+
+## 6. Automated verification
+
+Extend Commission 07 regression coverage to include:
+
+- OPC connected with unknown instrument state.
+- Instrument connected and idle.
+- Method Run.
+- Manual Run.
+- Hold and Pause.
+- Run completion.
+- Partial process data.
+- Valid zero flow.
+- Retained previous-run values.
+- Good_NoData.
+- Communication failure.
+- Historical trend access after run completion.
+
+Use isolated synthetic inputs for operating states that are not currently available from the physical instrument.
+
+Do not start methods, command equipment, write OPC values or insert synthetic production history.
+
+## 7. Deployment and deliverables
+
+Publish the verified graphics permanently using the established Designer deployment methodology.
+
+Preserve all existing process mappings, historian configuration, MFCS integrations and batch management logic.
+
+Produce a Commission 06M.3 review ZIP containing:
+
+- Verified UNICORN state-node mapping.
+- Operating-state and display logic matrix.
+- Before-and-after configuration differences.
+- Automated regression test results.
+- Actual Level 2 and Level 3 screenshots.
+- Rollback instructions.
+- Remaining physical SAT verification requirements.
+
+Complete the software implementation without waiting for an active instrument method. Clearly distinguish isolated software testing from physical instrument verification.
