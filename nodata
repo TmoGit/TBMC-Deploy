@@ -1,0 +1,19 @@
+Continue from Commission 06M.1.
+
+The operator has reviewed the published SCADA graphics. Although the underlying quality-handling logic has changed, unavailable process parameter fields remain blank.
+
+For Room 815 AVA150:
+
+- Retain the existing parameter display fields when data is unavailable.
+- Display an explicit No Data, Bad Quality, Stale or Communication Error indication as appropriate.
+- Display each valid process measurement independently, including valid zero values.
+- Distinguish OPC server connectivity from physical instrument connectivity and process data availability.
+- Preserve the existing equipment graphic layout, dimensions and navigation.
+- Retain access to configured historical trends independently of current measurement availability.
+- Do not fabricate measurements or force Good quality.
+
+Verify the actual published Perspective graphics and capture before-and-after screenshots. Use isolated synthetic inputs for partial-data regression testing.
+
+Do not access Unicorn-2 or workstation 172.16.81.70. Preserve all existing MFCS integrations and equipment mappings.
+
+Add the visual availability tests to the automated SAT regression suite.
