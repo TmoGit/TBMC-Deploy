@@ -1,0 +1,104 @@
+# Commission 06M.1 — Rev. 01 — AVA150 Data Availability and Historian Integration
+
+## 1. Client access restriction
+
+TBMC has notified Acropolis that workstation 172.16.81.70 is currently in use and must not be accessed.
+
+Place Unicorn-2 / AVA25 on immediate commissioning hold.
+
+- Do not access workstation .70.
+- Do not initiate OPC browsing or reads against Unicorn-2.
+- Do not restart, disable, enable or reconfigure Unicorn-2.
+- Do not attempt authentication recovery.
+- Preserve its existing configuration.
+- Defer all AVA25-specific testing until TBMC releases the equipment.
+
+## 2. Authorized target
+
+Focus exclusively on:
+
+- Room: Gene Therapy 815
+- Equipment: AVA150
+- Workstation: 815-Avant150-01
+- IP: 172.16.81.69
+- Ignition connection: Unicorn-4
+- Instrument: Avant3124800
+- Endpoint: opc.tcp://172.16.81.69:60409/OPC/DAAndAEServer
+
+Use existing authorized Ignition connectivity. Confirm equipment availability before performing workstation-side activities.
+
+## 3. Parameter-level diagnostics
+
+Independently evaluate all six existing process parameters:
+
+- Conductivity
+- Flow Rate
+- Pressure
+- pH
+- UV Absorbance
+- Gradient / Conc B
+
+For each parameter, capture:
+
+- Actual OPC item path.
+- Direct OPC value and quality.
+- Effective Ignition tag value and quality.
+- Source and server timestamps.
+- KeyCPP reference, where applicable.
+- Actual graphic display behavior.
+- Reason for suppression, if applicable.
+
+Determine whether Good_NoData originates from the UNICORN server or from subsequent Ignition quality-handling logic.
+
+Do not assume an active method is required for every process parameter.
+
+## 4. Graphic quality handling
+
+Preserve the successfully published 06M corrections.
+
+Investigate the provisional 60-second freshness threshold to determine whether valid unchanged measurements are incorrectly suppressed.
+
+Distinguish valid steady-state readings from stale, disconnected or unavailable data.
+
+Do not force Good quality or display invalid measurements.
+
+Perform any additional logic testing with isolated synthetic inputs only. Do not access Unicorn-2 during regression testing.
+
+## 5. Historian integration
+
+Inspect the six AVA150 process tags and their existing historian properties.
+
+Permanently enable eligible, validated process parameters using the established Kymera/InfluxDB historian configuration.
+
+Verify that invalid data and confirmed disconnected-instrument values are appropriately handled.
+
+Verify stored samples and SCADA trend retrieval where actual valid measurements are available.
+
+Do not inject synthetic measurements into the production historian.
+
+## 6. Safeguards
+
+- Do not initiate physical instrument operation or start methods.
+- Do not create competing OPC client sessions.
+- Do not modify certificates or credentials unnecessarily.
+- Preserve all five commissioned MFCS equipment modules.
+- Preserve AVA25 configuration without actively testing it.
+- Do not restart Ignition or vendor services.
+- Leave successful AVA150 corrections permanently enabled.
+
+## 7. Deliverables
+
+Produce a Commission 06M.1 Rev. 01 review ZIP containing:
+
+- AVA150 parameter-level diagnostic matrix.
+- Instrument connectivity and operating-state evidence.
+- Graphic suppression analysis.
+- Freshness logic verification.
+- Historian configuration and stored sample verification.
+- SCADA screenshots.
+- Configuration differences and rollback instructions.
+- Remaining physical SAT requirements.
+
+Record AVA25 as DEFERRED — CLIENT ACCESS RESTRICTION, not as an executed test failure.
+
+Complete all available AVA150 commissioning activities without waiting for AVA25 availability.
