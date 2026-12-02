@@ -1,0 +1,33 @@
+STOP the nonproduction infrastructure investigation.
+
+The earlier Commission 06Q.3 requirement to establish a separate development Gateway before any production publication is superseded.
+
+The immediate objective is targeted correction of confirmed deficiencies on the current TP-IGN01 production application.
+
+Proceed as follows:
+
+1. Deploy the independently verified Level 3 gauge presentation correction and HOLD/ABORT pointer accessibility correction using the established native backup, selective resource publication and runtime verification methodology.
+
+2. Keep valid numeric values visible when outside the configured gauge range. Do not introduce arbitrary replacement engineering ranges or modify alarm limits.
+
+3. Reuse the existing batch Abort, Complete, runtime UID, audit, equipment claim and report identity candidates. Do not repeat completed discovery or candidate development.
+
+4. Reconcile the nine LOADED claims associated with the two TEST-named setups. Present the exact records and proposed cleanup action for one consolidated authorization. Preserve them until authorized.
+
+5. Establish whether any currently active or loaded production batches or pending Gateway activities would be affected by publication of the batch lifecycle corrections.
+
+6. Complete candidate failure-handling checks and selectively publish corrections for which testing and production dependency clearance are sufficient.
+
+7. Verify the published resources and perform non-disruptive runtime checks. Generate representative native reports from authorized completed records where possible.
+
+8. Defer destructive failure injection and full state-changing regression tests to the future DEV server or an authorized SAT exercise. Do not use their deferral to prevent independently deployable corrections.
+
+9. Preserve all five MFCS integrations, 64 historian points, 79 verified trend paths, global parameter bubbles and UNICORN operating-state functionality.
+
+10. Do not modify the InfluxDB server or access Unicorn-2/workstation 172.16.81.70.
+
+Do not return another infrastructure proposal or diagnostic-only package.
+
+Publish the independently deployable corrections now. For any remaining blocked correction, identify the exact resource, outstanding risk and specific operator authorization required.
+
+Return actual deployment evidence, before-and-after screenshots and an updated deficiency register.
