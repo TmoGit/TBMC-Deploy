@@ -1,0 +1,73 @@
+# Commission 06N.1 — Immediate Graphic Regression Correction
+
+Commission 06N introduced a regression. All five previously functioning MFCS bioreactor equipment graphics now display No Data.
+
+The owner authorized a presentation-layer correction only. Changes to previously working measurement evaluation and acquisition logic were not requested.
+
+## 1. Identify the regression
+
+Compare the published 06N resources against the last working 06M.3 baseline.
+
+Inspect changes to:
+
+- cppHelpers
+- vwEquipParamCard-Large
+- vwCPPCardSmall
+- Value bindings and transforms
+- Quality evaluation
+- Equipment connection status logic
+- Historical trend button visibility
+
+Using the existing Ignition connections, compare actual MFCS OPC readings, effective process tag values, KeyCPP references and rendered graphic values.
+
+Determine whether this is a presentation regression or an actual acquisition fault. Verify the Room 814 communication fault indication independently.
+
+## 2. Restore previously working functionality
+
+Recover the last known working MFCS value evaluation and display logic from the pre-06N resources.
+
+Do not apply UNICORN-specific operating-state, sentinel-value or freshness rules to MFCS equipment.
+
+Retain only the intended presentation changes from 06N:
+
+- All configured parameter bubbles remain visible.
+- Valid measurements display their actual values.
+- Valid zero values display normally.
+- Unavailable measurements display No Data.
+- Equipment connection status remains independently visible.
+
+Restore the previously functioning trend buttons and historical navigation.
+
+Preserve the UNICORN-specific operating-state logic developed during 06M through 06M.3.
+
+## 3. Mandatory runtime verification
+
+Verify all five previously commissioned MFCS equipment modules:
+
+- Room 814 BRX5-02-01
+- Room 814 BRX5-02-02
+- Room 815 BRX5-01-01
+- Room 815 BRX5-01-02
+- Room 815 BRX50-01
+
+Compare current displayed measurements against actual Ignition runtime tag values.
+
+A passing isolated regression test is not sufficient. Capture actual runtime screenshots demonstrating that valid MFCS measurements are displayed when available.
+
+Verify disabled and unintegrated equipment continues displaying visible No Data bubbles.
+
+## 4. Restrictions
+
+Do not modify OPC mappings, historian configuration, UDTs, batch logic or equipment connections to compensate for a graphic defect.
+
+Do not restart services.
+
+Do not access Unicorn-2 or workstation 172.16.81.70.
+
+## 5. Completion
+
+Publish the targeted correction permanently.
+
+Return before-and-after screenshots, the exact regression root cause, resource differences and runtime verification results.
+
+Do not declare completion while valid MFCS runtime measurements
