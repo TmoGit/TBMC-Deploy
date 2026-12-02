@@ -1,0 +1,145 @@
+# Commission 06P.1 — Historian Sampling Harmonization and Trend Closeout
+
+## Objective
+
+Complete the outstanding Commission 06P historian corrections using the completed retest package as the engineering baseline.
+
+The 06P retest demonstrated that all 64 MFCS process parameters have stored historical samples, but only 48 of 79 default one-minute trend tests rendered successfully.
+
+The corrective 60-second maximum historical sample interval was applied to 37 Room 815 parameters but was not applied to Room 814.
+
+## 1. Harmonize historian configuration
+
+Review the actual before-and-after configuration recorded in the 06P Historian-Diagnostic-Matrix.csv.
+
+Extend the successful Room 815 maximum historical sample interval configuration to the eligible Room 814 process parameters.
+
+Targets:
+
+- Room 814 BRX5-02-01 — 12 parameters.
+- Room 814 BRX5-02-02 — 12 parameters.
+
+Use the verified Room 815 property configuration:
+
+- historyMaxAge: 60
+- historyMaxAgeUnits: SEC
+
+Verify these properties against the installed historian implementation.
+
+Preserve working temperature historian configurations unless testing demonstrates that their maximum sample interval also requires correction.
+
+Review the three previously unchanged Room 815 temperature tags and other changing-value parameters for excessive storage gaps. Apply a justified maximum sample interval where necessary.
+
+Preserve existing sampling modes, sample rates, deadbands, historical identities and engineering units unless a specific defect is demonstrated.
+
+Apply corrections at the equipment-instance level and leave them permanently enabled.
+
+## 2. Correct the default historical trend window
+
+Change the default individual CPP historical trend window from one minute to 15 minutes.
+
+Apply this consistently to Level 2 and Level 3 trend popups using the existing shared trend component.
+
+Preserve existing operator-selectable time ranges, chart appearance, pen configurations and navigation.
+
+Do not change verified canonical historical paths.
+
+Do not suppress any existing parameter bubbles or historical trend buttons.
+
+## 3. Verify ongoing historical acquisition
+
+Use the existing production Kymera/InfluxDB provider.
+
+Collect a bounded post-correction observation covering multiple maximum sampling intervals.
+
+Independently query actual raw historian records for all 64 MFCS parameters.
+
+Verify:
+
+- Valid constant measurements continue to generate stored samples.
+- Valid zero measurements are stored.
+- Changing measurements continue to be recorded.
+- Actual sample intervals meet the configured expectations.
+- Newly stored samples have correct quality and equipment attribution.
+- No duplicate or unintended historical series were introduced.
+
+Distinguish newly stored samples from older historical records.
+
+Do not count a single pre-existing sample as successful ongoing acquisition.
+
+## 4. Complete runtime trend verification
+
+Repeat the actual published application trend tests:
+
+- Room 814 Level 2: six trends.
+- Room 814 Level 3: 24 trends.
+- Room 815 Level 2: nine trends.
+- Room 815 Level 3: 40 trends.
+
+Total: 79 runtime trend checks.
+
+Verify each trend using the new default 15-minute window.
+
+Capture screenshots and actual historical pen paths.
+
+Verify numeric statistics and plotted data against independent historian readback.
+
+Perform representative one-minute and five-minute checks.
+
+If a chart returns Bad_NotFound while valid raw samples exist within its exact query range, investigate chart query timing, aggregation, historian retrieval and provider behavior.
+
+Do not silently increase the chart range further to conceal a remaining defect.
+
+## 5. History availability indication
+
+Preserve the green configured-history indicators.
+
+Ensure that an empty historical window is distinguished from an invalid historical source.
+
+Where supported, display a clear No Samples in Selected Range message instead of a misleading missing-source error.
+
+Do not introduce unnecessary graphic redesign.
+
+## 6. Protected configuration
+
+No modifications to the InfluxDB server are authorized.
+
+Do not change:
+
+- InfluxDB endpoint, bucket, organization or credentials.
+- Database retention, schema or firewall configuration.
+- OPC mappings or physical process values.
+- Existing equipment enablement.
+- Batch acquisition or equipment claims.
+- UNICORN mappings or connection configuration.
+
+Do not access Unicorn-2 or workstation 172.16.81.70.
+
+Preserve all 06N.1 graphic corrections.
+
+Use protected configuration backups and property-level rollback.
+
+Check available Ignition trial time before starting runtime testing to avoid unnecessary interruption. Use only authorized supported trial procedures.
+
+## 7. Completion criteria
+
+Demonstrate ongoing valid historian acquisition for every eligible MFCS process parameter.
+
+Target successful rendering of all 79 trend checks under the corrected default time window.
+
+Any legitimate unavailable measurement or remaining retrieval failure shall have an individually documented disposition.
+
+Add the corrected sampling and trend-window regression tests to Commission 07.
+
+Produce a timestamped Commission 06P.1 review ZIP containing:
+
+- Effective historian configuration comparison.
+- Before-and-after property changes.
+- Raw historian sample counts and interval statistics.
+- Complete 79-test runtime trend matrix.
+- Actual screenshots.
+- Remaining deficiencies.
+- Rollback instructions.
+- Design Specification amendment.
+
+Execute the corrections and verification in this commission. Do not return another diagnostic-only report.
