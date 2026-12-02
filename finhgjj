@@ -1,0 +1,101 @@
+# Commission 06Q.3 — Isolated Ignition SAT Environment and Application Closeout
+
+Continue from the consolidated 06Q.2 continuation review package.
+
+## 1. Establish reusable nonproduction environment
+
+Prepare and deploy an isolated Ignition test environment on a designated authorized nonproduction workstation or VM.
+
+Reuse the existing isolated MariaDB fixture.
+
+The environment shall include:
+
+- Matching Ignition 8.3.4 version and required modules.
+- Native export of the current TBMC project.
+- Isolated tag provider.
+- Isolated database connections.
+- Simulated equipment fixtures.
+- Representative application users and roles.
+- Native reporting capability.
+- Isolated historical test inputs.
+- Automated Perspective browser testing.
+
+Do not restore a production Gateway backup with active production connections.
+
+Before application activation, verify that production OPC connections, production database writes, production historian writes and external equipment commands are inaccessible from the isolated environment.
+
+Identify the required host resources and any licensing dependencies in one consolidated infrastructure handoff.
+
+Retain this environment permanently for Commission 07 and subsequent regression testing.
+
+## 2. Complete application remediation
+
+Reuse the existing validated candidate resources.
+
+Complete actual Perspective and database-backed testing of:
+
+- Abort and Complete semantics.
+- Immutable runtime execution identity.
+- Duplicate terminal-action prevention.
+- Audit integrity.
+- Concurrent equipment claims.
+- Scoped claim release.
+- Partial failure recovery.
+- HOLD and ABORT accessibility.
+- Native PDF report identity.
+
+Correct any confirmed defects and execute the corresponding regression tests.
+
+## 3. Gauge presentation correction
+
+Reuse the 64-member engineering range assessment and the candidate that passed 21 isolated tests.
+
+Separate visual display ranges from approved alarm and process limits.
+
+Ensure all valid numeric measurements remain visible when outside the configured gauge range.
+
+Prepare an equipment-specific display range register identifying proposed replacements and their technical basis.
+
+Do not modify approved alarm limits or process limits.
+
+Verify actual Level 3 rendering in the isolated Perspective environment.
+
+## 4. Equipment claim reconciliation
+
+Investigate the nine LOADED claim rows belonging to the two runtime owners whose exact runtime tag paths no longer exist.
+
+Trace their associated batch, setup, audit and report records.
+
+Determine whether they are orphaned development records.
+
+Prepare a controlled reconciliation proposal identifying exact affected records and recovery implications.
+
+Do not delete, release or modify these production claims without separate authorization.
+
+## 5. Historian disposition
+
+Preserve the successful Commission 06P.1 historian configuration.
+
+Record the correlated trial-reset interruption as a supported finding.
+
+Retain unexplained historical gaps for longer-duration testing after permanent licensing.
+
+No InfluxDB server modifications are authorized.
+
+## 6. Controlled application deployment
+
+Following successful isolated end-to-end testing and explicit production clearance, selectively deploy the validated application corrections.
+
+Preserve existing production batch records, equipment claims, OPC mappings, historian settings and all commissioned equipment.
+
+Do not access Unicorn-2 or workstation 172.16.81.70.
+
+## 7. Completion
+
+Produce a consolidated 06Q.3 review package containing the isolated environment configuration, automated test results, native report PDFs, gauge verification, production deployment evidence, updated deficiency register and rollback instructions.
+
+Integrate all reusable test resources into Commission 07.
+
+Do not repeat previously completed diagnostic exercises.
+
+Formal SAT acceptance remains pending.
