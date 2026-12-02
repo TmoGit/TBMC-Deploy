@@ -1,0 +1,129 @@
+# Commission 06Q.1 — Application Remediation Execution
+
+Continue from the completed 06Q diagnostic package.
+
+Do not repeat the comprehensive discovery exercise. Reuse the five recovered candidate resources, existing diagnostic evidence, protected configuration baseline and automated regression tools.
+
+## 1. Restore authenticated application access
+
+Use the previously successful authenticated Designer and Gateway execution methodology established during Commissions 06L through 06P.1.
+
+If the Perspective diagnostic session has expired, identify the exact session requiring operator authentication.
+
+Provide a consolidated authentication handoff rather than repeatedly requesting access through different mechanisms.
+
+Use supported native export and selective resource deployment procedures.
+
+## 2. Complete the batch Abort correction
+
+The published Abort handler incorrectly writes Complete state 4 and generates a COMPLETE audit event.
+
+Correct this behavior using the approved batch state definitions.
+
+The recovered candidate passed isolated Abort and Complete handler tests, but repeated Abort still generated an additional audit call.
+
+Correct the remaining idempotency defect before deployment.
+
+Verify:
+
+- Correct Abort terminal state.
+- Correct ABORT audit event.
+- Complete behavior remains unchanged.
+- Repeated terminal actions do not create duplicate state transitions or misleading audit events.
+- Cancelled confirmation does not modify batch state.
+- Claims are released only for the appropriate runtime instance, according to approved requirements.
+- Historical measurements and existing audit records are preserved.
+
+## 3. Correct immutable runtime identity
+
+Address the confirmed ability of both terminal handlers to rewrite earlier audit UIDs.
+
+Ensure every batch lifecycle operation references its immutable runtime execution identity.
+
+Verify two executions originating from the same saved setup retain separate identities throughout loading, execution, termination, reporting and audit retrieval.
+
+Do not rewrite existing historical audit records.
+
+## 4. Complete report identity verification
+
+Inspect the actual report generation and cache logic.
+
+Generate two isolated same-name batch reports using distinct runtime execution identifiers.
+
+Verify correct visible report identity, equipment attribution, historical time windows, terminal status and underlying SQL query results.
+
+Correct confirmed report defects using the existing approved report layout.
+
+## 5. Complete remaining 06Q work packages
+
+Continue the original 06Q requirements for:
+
+- HOLD and ABORT pointer accessibility.
+- Shared-equipment claim contention.
+- Invalid and repeated state transitions.
+- Equipment data-quality presentation.
+- Historian authorization verification.
+- Time synchronization assessment.
+- Automated SAT traceability and evidence collection.
+
+Recover or establish an authorized isolated application and database fixture for state-changing tests.
+
+Do not perform destructive or state-changing tests on existing production batches.
+
+Where a specific prerequisite is unavailable, document that blocker and continue independent work.
+
+## 6. Historian disposition
+
+Preserve the successful 06P.1 configuration.
+
+Record the isolated 70.025-second JTEMP storage interval for longer-duration SAT observation.
+
+Do not change historian sampling settings based solely on this observation.
+
+No InfluxDB server modifications are authorized.
+
+## 7. Controlled deployment
+
+Complete isolated application-level and database-backed verification of the candidate corrections.
+
+Obtain current production batch and claim readback and confirm deployment authorization.
+
+Publish validated corrections selectively using the established Designer methodology.
+
+Do not deploy an incomplete candidate that still fails repeated terminal-action testing.
+
+Preserve all existing production records, equipment claims, OPC mappings, historian configurations and validated graphics.
+
+Do not access Unicorn-2 or workstation 172.16.81.70.
+
+## 8. Runtime evidence
+
+Automatically capture:
+
+- Actual batch lifecycle screenshots from the isolated application.
+- SQL state and identity verification.
+- Audit event records.
+- Generated batch report PDFs.
+- Equipment claim verification.
+- Control accessibility results.
+- Published resource differences.
+- Non-disruptive production regression evidence.
+- All applicable Commission 07 automated test results.
+
+Mocked handler tests alone are insufficient for declaring application remediation complete.
+
+## 9. Deficiency reconciliation
+
+Preserve all 27 original deficiency records.
+
+Retain DEF-002 licensing as the separate Acropolis production-release activity, leaving 26 pre-SAT remediation items.
+
+Update the disposition of every scoped deficiency based on actual evidence.
+
+## 10. Deliverables
+
+Produce a consolidated Commission 06Q.1 review ZIP containing implemented corrections, isolated end-to-end test results, deployment evidence, regression results, updated deficiency matrix, DS amendment candidates and rollback instructions.
+
+Continue all independently executable work. Do not return another diagnostic-only package where authorized corrective work can be completed.
+
+Formal SAT acceptance remains pending.
