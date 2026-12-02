@@ -1,0 +1,33 @@
+The production gauge presentation and button accessibility corrections are accepted as engineering progress.
+
+Continue Commission 06Q.3 on TP-IGN01 and complete the remaining application remediation.
+
+1. Confirm which batch lifecycle, audit, runtime UID, equipment claim and report resources have actually been published.
+
+2. Complete the outstanding corrections for DEF-013, DEF-014, DEF-015 and DEF-018 using the previously developed and tested candidate resources.
+
+3. Verify the remaining terminal-handler failure-management and idempotency requirements before publishing affected resources.
+
+4. Perform a fresh production dependency assessment, including loaded and running batch instances, active acquisition and pending report-worker activity.
+
+5. Present the nine potentially orphaned LOADED claim records, their associated TEST setups, runtime owners and proposed reconciliation action for a single consolidated owner approval. Do not release them without authorization. Determine whether their presence actually prevents publication.
+
+6. Selectively deploy all remaining corrections for which candidate validation and production dependency clearance are sufficient.
+
+7. Generate representative native PDFs using authorized completed batch records to verify runtime UID presentation and report identity.
+
+8. Verify that published corrections preserve existing production batch records, audit history, equipment claims and all commissioned functionality.
+
+9. Complete the remaining read-only time synchronization and historian authorization assessments from the original 06Q scope.
+
+10. Preserve the 64 MFCS historian series, 79 verified trend paths, all OPC mappings, global parameter bubbles and UNICORN operating-state logic.
+
+Do not modify InfluxDB or access Unicorn-2/workstation 172.16.81.70.
+
+Do not require a separate DEV server for independently deployable production corrections.
+
+Defer destructive failure-injection and state-changing acceptance tests to an authorized SAT exercise or the future DEV environment.
+
+Return actual published resource differences, deployment evidence, native report verification and an updated deficiency register. Clearly identify any remaining specific deployment blocker.
+
+Do not repeat completed diagnostic exercises.
