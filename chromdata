@@ -1,0 +1,21 @@
+Continue Commission 06M.2 with the following corrections and targeted diagnostics.
+
+1. Update the Room 815 AVA150 Level 2 overview card to explicitly display OPC Connected when Unicorn-4 is connected, independently of instrument status and process data availability.
+
+2. Separately indicate Instrument Unknown and Process No Data as applicable.
+
+3. Retain the current individual parameter No Data fields and independent quality handling. Do not treat Good_NoData numeric payloads as valid measurements. Preserve legitimate zero values with valid quality.
+
+4. Using the existing Unicorn-4 connection, perform targeted read-only comparison of RunData, PictureData, DiscreteData and available State branches.
+
+5. Determine whether alternative vendor-supported nodes expose current measurements or instrument status independently of an active method.
+
+6. Compare subscription results with direct OPC reads for the exact mapped process nodes. Capture values, complete quality codes and timestamps.
+
+7. Verify Cond versus % Cond and preserve the correct engineering units.
+
+8. Publish the corrected Level 2 status indication and capture actual runtime screenshots.
+
+Do not access Unicorn-2 or workstation 172.16.81.70. Do not create competing OPC sessions, start methods, write OPC values or change verified parameter mappings without supporting evidence.
+
+Preserve all existing MFCS integrations and extend the automated SAT regression tests accordingly.
