@@ -1,0 +1,222 @@
+# Commission 06Q.2 — Isolated Application Validation and Controlled Deployment
+
+## Objective
+
+Complete the outstanding 06Q and 06Q.1 application remediation using the existing recovered candidate resources and authenticated Designer and Supervisor sessions.
+
+Do not repeat completed discovery or candidate-development work unnecessarily.
+
+Establish a reusable isolated application testing capability for Commission 07.
+
+## 1. Controlling baseline
+
+Use both completed packages:
+
+- 20261203-053818-TBMC-COM06Q.1-Review.zip
+- 20261203-054844-TBMC-COM06Q.1-Supervisor-Evidence.zip
+
+Preserve the 497-file published production baseline, native Designer project export and native BatchCard UDT export.
+
+The previous native export and browser authentication blockers have been resolved for their documented scope.
+
+## 2. Establish isolated test environment
+
+Recover the November isolated application testing methodology.
+
+Identify an authorized test environment and establish:
+
+- Isolated Ignition project.
+- Isolated MariaDB datasource and schema.
+- Isolated tag namespace and BatchCard instances.
+- Simulated equipment fixtures.
+- Isolated batch audit and equipment claim records.
+- Isolated report and historical inputs.
+- Representative authorized application roles.
+
+Inspect all inherited project resources before activation.
+
+Explicitly rebind hard-coded TBMC project names, named queries, datasource names, tag paths, report references and scheduled scripts.
+
+Prevent the isolated application from accessing production equipment, modifying production records or writing to the production historian.
+
+Verify isolation before initiating any state-changing test.
+
+Do not modify production infrastructure to establish the fixture. If additional infrastructure is required, provide one consolidated authorization request and continue independent testing.
+
+## 3. Stage existing candidate corrections
+
+Reuse the eight candidate project resources and native BatchCard UDT candidate from 06Q.1.
+
+Verify candidate hashes and compile results.
+
+Stage the changes in the isolated application first.
+
+Do not publish them directly to the production application.
+
+## 4. Execute actual application tests
+
+Use automated browser interaction with the real Perspective controls.
+
+Test:
+
+- Batch setup and load.
+- Start, Hold, Complete and Abort.
+- Cancellation of terminal confirmation.
+- Repeated terminal actions.
+- Stale confirmation dialogs.
+- Simultaneous terminal actions.
+- Same-name and same-setup batch executions.
+- Equipment claim contention.
+- Scoped claim release.
+- Refresh and reconnect.
+- Approved invalid transition behavior.
+- Mouse, keyboard and representative touch accessibility.
+
+Compare actual UI behavior against SQL records, runtime tag states and audit events.
+
+## 5. Verify transactional integrity and failure recovery
+
+Address potential inconsistencies in the candidate terminal handlers.
+
+Inject isolated failures involving:
+
+- Partial multi-tag writes.
+- Audit failure after successful terminal-state write.
+- Equipment claim release failure.
+- Timer reset failure.
+- Report-cache generation failure.
+- Interrupted terminal requests.
+- Duplicate and concurrent actions.
+
+Verify that partial failures cannot be silently reported as fully successful batch termination.
+
+Establish explicit error indication, durable diagnostic evidence and recoverable, idempotent handling consistent with approved batch semantics.
+
+Ensure retries do not duplicate successful audit events or release another execution's equipment.
+
+Do not delete or rewrite historical audit records.
+
+## 6. Verify native reporting
+
+Generate fresh native Ignition report PDFs using the isolated application.
+
+Use two executions with the same saved setup and displayed batch name but different runtime UIDs.
+
+Verify:
+
+- Visible unique runtime UID.
+- Correct terminal disposition.
+- Correct equipment assignment.
+- Correct historical time window.
+- Correct report-cache association.
+- No cross-run data contamination.
+
+Review the current report query's MAX aggregation for ambiguous historical identity associations.
+
+Do not silently select an arbitrary runtime identity when historical associations conflict.
+
+Preserve approved report formatting.
+
+## 7. Historian and time verification
+
+Preserve the existing production 06P.1 historian configuration.
+
+Continue longer-duration read-only observation of all 64 MFCS historical series.
+
+Retain the 70.025-second JTEMP interval as an outstanding observation unless further evidence establishes a recurring defect.
+
+Complete available read-only time synchronization checks.
+
+Use an authorized isolated historian fixture for recovery and failure testing.
+
+No InfluxDB server, authorization, bucket or retention changes are authorized.
+
+## 8. Equipment graphic regression
+
+Reuse the Supervisor evidence as the current production presentation baseline.
+
+Perform closely synchronized Ignition tag and Perspective display comparisons for the 15 Level 2 MFCS KeyCPPs.
+
+Verify representative Level 3 gauge rendering against actual valid measurements and configured ranges.
+
+Retain visible parameter bubbles, explicit quality indications and independent OPC status.
+
+Do not redesign working graphics.
+
+Preserve all 44 passing UNICORN logic tests and existing global display tests.
+
+## 9. Production deployment clearance
+
+Perform a fresh read-only production inventory of:
+
+- Batch runtime states.
+- Active acquisition records.
+- Loaded batch instances.
+- Equipment claim ownership.
+- Pending report and cache generation activities.
+
+Reconcile the previously observed nine LOADED claim rows.
+
+Do not release or modify existing claims.
+
+Assess whether the proposed shared-script and BatchCard event changes affect existing loaded or running batches.
+
+Obtain explicit deployment clearance.
+
+## 10. Controlled publication
+
+After successful isolated verification and authorized production clearance:
+
+- Capture current native rollback exports.
+- Publish only validated affected resources.
+- Apply the validated BatchCard event correction.
+- Verify published resources.
+- Perform non-disruptive production smoke tests.
+- Confirm that existing production records and equipment claims remain unchanged.
+- Verify MFCS data acquisition and historian retrieval.
+
+Do not restart services unnecessarily.
+
+Do not execute state-changing regression tests against existing production batches.
+
+Rollback the affected release if material regression is identified.
+
+## 11. Protected equipment restriction
+
+Do not access, test, reconnect or modify Unicorn-2 or workstation 172.16.81.70.
+
+Preserve all commissioned MFCS and UNICORN mappings.
+
+## 12. Automated SAT integration
+
+Add the isolated application fixture, browser tests, SQL verification, native report tests and failure-injection tests to the existing Commission 07 framework.
+
+Preserve all 99 original SAT acceptance criteria and all 27 original deficiency records.
+
+DEF-002 remains the separate Acropolis production-release licensing activity.
+
+## 13. Deliverables
+
+Produce a consolidated Commission 06Q.2 review ZIP containing:
+
+- Isolation verification.
+- Actual browser test results.
+- Batch state and audit evidence.
+- Runtime UID verification.
+- Equipment claim contention results.
+- Failure-recovery results.
+- Fresh native PDF reports.
+- Production deployment clearance.
+- Published configuration differences.
+- Runtime screenshots.
+- Protected configuration verification.
+- Updated deficiency matrix.
+- Automated regression tests.
+- DS amendment candidates.
+- Rollback instructions.
+
+Complete all independently authorized activities.
+
+Do not return another mocked-handler-only verification package.
+
+Do not declare formal SAT acceptance.
