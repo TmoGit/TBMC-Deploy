@@ -1,0 +1,109 @@
+# Commission 06Q.4 — Batch Lifecycle Recovery and Report Preview Correction
+
+**Environment:** TP-IGN01  
+**Execution:** Correct, selectively publish and verify
+
+Continue from the latest 06Q.3 production remediation package.
+
+Do not repeat completed diagnostics or require deployment of a separate DEV Gateway.
+
+## A. Batch lifecycle failure recovery
+
+Address the specific failure-recovery defect preventing publication of DEF-013, DEF-014 and DEF-018 corrections.
+
+The existing candidate can establish a terminal batch state while leaving audit or equipment claim operations incomplete. Subsequent retries cannot reconcile the incomplete termination.
+
+Correct the candidate rather than simply documenting this limitation again.
+
+Implement a recoverable, idempotent terminal-operation mechanism using the immutable runtime UID and appropriate existing database transaction capabilities.
+
+Ensure that:
+
+- Abort produces the approved Abort state and ABORT audit event.
+- Complete produces the approved Complete state and COMPLETE audit event.
+- Audit events cannot be reassigned to another runtime UID.
+- Equipment claims are released only for the owning execution.
+- Partial failures are explicitly identified.
+- Retrying an incomplete operation can reconcile outstanding work without duplicating completed operations.
+- Repeated terminal actions do not create duplicate successful audit events.
+- The application does not falsely indicate successful completion when required operations remain incomplete.
+- Recovery remains possible following a session or Gateway interruption.
+
+Recognize that Ignition tag writes and database transactions do not necessarily share a single atomic transaction. Implement appropriate reconciliation and recovery logic.
+
+Reuse the existing isolated MariaDB fixture and candidate handler tests.
+
+Test audit failure, claim-release failure, partial tag writes, repeated actions, concurrent actions and interrupted requests.
+
+If a database schema change is necessary, document the exact proposed migration and obtain authorization before production implementation.
+
+Publish validated corrections selectively after confirming current production dependencies and deployment clearance. Do not execute state-changing tests against client batches.
+
+## B. Perspective report preview
+
+Native PDF generation passed, but the Perspective report preview remains blank, including after restoration of the original Page/Reports view.
+
+Diagnose the actual preview failure.
+
+Inspect:
+
+- Report Viewer resource bindings.
+- Selected report path.
+- Runtime UID parameter binding.
+- Required report parameters.
+- Report selection event handling.
+- Session and component permissions.
+- Gateway reporting errors.
+- Browser request failures.
+- Differences between successful native PDF generation and Perspective rendering.
+
+Determine whether the blank preview existed before the latest report correction or was introduced by it.
+
+Correct the verified defect without reverting the successful native report identity improvements.
+
+Verify actual report preview rendering using authorized completed batch records.
+
+Capture both the rendered Perspective preview and the corresponding native PDF.
+
+## C. Orphaned test equipment claims
+
+Present the nine LOADED claim records already associated with the two TEST-named setups.
+
+Provide the exact claim IDs, runtime owners, equipment associations and proposed reconciliation transaction for one consolidated owner authorization.
+
+Perform a fresh ownership and acquisition check before any approved release.
+
+Do not delete historical audit records.
+
+Preserve the claims until cleanup is explicitly authorized.
+
+Do not allow these records to block unrelated corrections.
+
+## D. Preserve completed functionality
+
+Do not reopen or modify:
+
+- Five commissioned MFCS equipment integrations.
+- All 64 historical process series.
+- All 79 previously verified trend paths.
+- Fifteen-minute default chart window.
+- Global parameter bubble behavior.
+- UNICORN operating-state logic.
+- Level 3 out-of-range indication.
+- HOLD/ABORT pointer accessibility.
+
+No InfluxDB server modifications are authorized.
+
+Do not access Unicorn-2 or workstation 172.16.81.70.
+
+Retain historian credential-scope confirmation as an administrator action.
+
+## E. Completion
+
+Return actual corrected resources, candidate failure-recovery test results, selective publication evidence, report preview screenshots, native PDFs and the updated deficiency register.
+
+Clearly distinguish implemented corrections from functional acceptance tests remaining for SAT.
+
+Do not return another diagnostic-only package identifying the same batch lifecycle failure mechanism.
+
+The objective is to resolve the confirmed software defects now, not defer their development until the future DEV server is available.
