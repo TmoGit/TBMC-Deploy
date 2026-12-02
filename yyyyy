@@ -1,0 +1,76 @@
+# Commission 06Q.2 — Continuation Directive
+
+Continue from the current 06Q.2 results. Do not repeat completed diagnostics.
+
+The production browser session is authenticated as Supervisor. Use that session for authorized non-disruptive production verification.
+
+## A. Complete isolated runtime testing
+
+Recover the previous development/FAT testing environment and determine whether it can be reused.
+
+If unavailable, prepare a minimal isolated Ignition Gateway environment using an authorized development workstation or VM.
+
+Reuse the successfully established isolated MariaDB fixture.
+
+Use isolated tags, simulated equipment, test users and report inputs. Verify that no production equipment, production database or production historian connections are accessible from the fixture before executing state-changing tests.
+
+Complete the outstanding batch lifecycle, audit identity, concurrent claim, failure-recovery and native PDF verification tests.
+
+Do not deploy unverified candidate corrections directly to production.
+
+## B. Correct Level 3 gauge ranges
+
+Investigate the reported TEMP value of approximately 17°C against a configured 0–10 gauge range.
+
+Audit the effective display ranges for all 64 commissioned MFCS process parameters.
+
+Determine whether the gauge ranges originate from default UDT properties, engineering limits, KeyCPP configuration or Perspective component defaults.
+
+Use approved engineering ranges where available.
+
+Correct confirmed presentation-range defects without changing alarm limits, physical process limits, OPC mappings or measurement scaling.
+
+Ensure out-of-range measurements remain numerically visible and are not silently suppressed.
+
+Verify actual runtime gauge rendering and capture screenshots.
+
+## C. Investigate historian timing gaps
+
+Analyze the existing two-hour raw historian dataset.
+
+Correlate the extended sample gaps across all 64 historical series.
+
+Determine whether the gaps are attributable to:
+
+- Common Gateway scheduling interruptions.
+- Historian provider processing delays.
+- Tag evaluation timing.
+- OPC quality interruptions.
+- Trial-license interruptions.
+- Individual tag sampling behavior.
+
+Compare source, evaluation and stored timestamps where available.
+
+Preserve the successful 06P.1 historian configuration unless a specific Ignition-side defect is demonstrated.
+
+Do not change the InfluxDB server, bucket, credentials or retention configuration.
+
+## D. Production deployment readiness
+
+Reconcile the nine LOADED claim rows associated with two runtime owners.
+
+Identify all affected batch instances and any pending report-worker activities.
+
+Do not release or modify existing claims.
+
+Following successful isolated runtime testing and explicit production deployment clearance, selectively publish the validated application corrections.
+
+## E. Completion
+
+Continue all independent work while isolated infrastructure authorization is being resolved.
+
+Add the gauge range and longer-duration historian timing tests to Commission 07.
+
+Return a consolidated review package containing actual corrections, test results, runtime evidence, remaining blockers and the updated deficiency register.
+
+Preserve all existing MFCS and UNICORN integrations. Do not access workstation 172.16.81.70.
