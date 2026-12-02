@@ -1,0 +1,280 @@
+# Commission 06P — MFCS Historian Completeness and Trend Correction
+
+**Revision:** 00
+**Execution environment:** TP-IGN01 — 172.16.81.201
+**Execution mode:** Diagnose, correct, permanently deploy and verify
+
+## 1. Objective
+
+Resolve the historian issue whereby only TEMP parameters appear to trend on the commissioned MFCS bioreactors, despite green history-enabled indicators appearing for all three displayed KeyCPPs.
+
+Diagnose the complete historian acquisition and retrieval chain, establish the actual root cause, implement the necessary Ignition-side corrections and verify permanent operation.
+
+This is not an InfluxDB server provisioning or reconfiguration commission.
+
+## 2. Implementation scope
+
+### Room 814 — Plasmid
+
+- BRX5-02-01
+- BRX5-02-02
+
+Expected commissioned process parameters: 24.
+
+### Room 815 — Gene Therapy
+
+- BRX5-01-01
+- BRX5-01-02
+- BRX50-01
+
+Expected commissioned process parameters: 40.
+
+### Total scope
+
+- Five MFCS equipment modules.
+- 64 previously commissioned process parameters.
+- 15 currently displayed Level 2 KeyCPP references.
+- All eligible Level 3 process trends.
+
+Reconcile actual deployed counts against the previous commissioning evidence.
+
+Do not limit the correction to the three displayed KeyCPPs per equipment module.
+
+## 3. Existing historian infrastructure
+
+Preserve the established production configuration:
+
+- Ignition historian provider: InfluxDB.
+- Historian integration: Kymera.
+- Existing InfluxDB endpoint: 10.1.0.132:8086.
+- Organization: TBMC.
+- Bucket: TBMC-Sensor-Data.
+
+Verify these settings against the current effective configuration.
+
+No changes to the InfluxDB server, bucket, retention policy, credentials, firewall, database schema or network configuration are authorized.
+
+Reuse existing authorized query access.
+
+## 4. Diagnose the working TEMP baseline
+
+Select a confirmed working TEMP parameter and trace its complete acquisition and retrieval chain:
+
+1. MFCS OPC source.
+2. Ignition process tag.
+3. Effective historian properties.
+4. Kymera historian registration.
+5. Stored InfluxDB samples.
+6. Historical query path.
+7. KeyCPP reference.
+8. Rendered SCADA trend.
+
+Capture its actual configuration and observed history as the verified reference implementation.
+
+Do not modify the working TEMP configuration unnecessarily.
+
+## 5. Compare all 64 process parameters
+
+Generate a parameter-level diagnostic matrix containing:
+
+- Room and equipment identity.
+- Canonical Ignition process tag path.
+- OPC source reference.
+- Current value and quality.
+- Effective historyEnabled property.
+- Effective historian provider.
+- Historical sample mode.
+- Sample rate and historical tag group.
+- Historical deadband and deadband mode.
+- Minimum and maximum time between samples, where supported.
+- Effective UDT inheritance and instance overrides.
+- Historian registration status.
+- KeyCPP reference path.
+- Historical trend query path.
+- Number of stored samples.
+- Most recent stored sample timestamp.
+- Trend retrieval result.
+
+Compare the effective configuration of non-working parameters against the working TEMP baseline.
+
+Use the actual property names and functionality supported by the installed Ignition and Kymera versions.
+
+## 6. Determine the actual failure layer
+
+For each affected parameter, distinguish between:
+
+### A. Acquisition failure
+
+The source tag is not returning a valid current process value.
+
+### B. Historian configuration failure
+
+The source tag is valid but its effective historical configuration is incorrect or incomplete.
+
+### C. Sampling behavior
+
+The parameter is valid but remains unchanged, and historical sampling or deadband behavior prevents additional records.
+
+### D. Storage failure
+
+Ignition attempts historization but the Kymera provider does not successfully persist the samples.
+
+### E. Historical retrieval failure
+
+Samples exist in InfluxDB but are not successfully retrieved through the configured Ignition historical interface.
+
+### F. Graphic binding failure
+
+Historical samples are retrievable, but the SCADA trend queries the wrong path or renders the results incorrectly.
+
+Do not assume that an empty chart establishes a storage failure.
+
+Do not assume that a green history symbol establishes successful storage.
+
+## 7. Implement permanent Ignition-side corrections
+
+Reuse the successful Commission 06H.5 and subsequent MFCS implementation methodology.
+
+Where supported and appropriate:
+
+- Correct effective historian properties at the equipment-instance level.
+- Correct incorrect historical provider assignments.
+- Correct historian registration or tag configuration defects.
+- Correct inappropriate sampling and deadband settings.
+- Correct KeyCPP-to-canonical historical path resolution.
+- Correct historical trend query configuration.
+- Preserve existing working historical series and tag identities.
+- Avoid creating redundant historical series for KeyCPP reference tags.
+
+For continuous numeric measurements, evaluate whether periodic sampling or an appropriate maximum sample interval is required to ensure that valid steady-state values are recorded.
+
+Use the existing working TEMP configuration and previously documented five-second periodic sampling approach as engineering references, not as unconditional settings for every parameter.
+
+Preserve approved parameter-specific sampling requirements. Document any provisional sampling settings and evaluate their storage impact.
+
+Do not globally set every deadband to zero without technical justification.
+
+Leave all successfully validated corrections permanently enabled.
+
+## 8. Historical storage verification
+
+Independently verify stored data using the existing authorized InfluxDB query interface.
+
+For every eligible process parameter:
+
+- Identify its actual stored series and field.
+- Query a suitable historical time range.
+- Record actual raw sample timestamps and values.
+- Verify that new samples are recorded after the correction.
+- Verify correct equipment and parameter attribution.
+- Identify missing or duplicate series.
+- Distinguish raw stored samples from interpolation or aggregation.
+- Verify legitimate zero values and valid steady-state measurements.
+
+Do not write directly to InfluxDB to create missing samples.
+
+Do not modify or delete existing historical records.
+
+Do not write synthetic values to live process tags.
+
+If a parameter is legitimately unavailable, record the exact blocker and continue with the remaining parameters.
+
+## 9. SCADA trend verification
+
+Using the actual published Perspective application:
+
+- Open each of the 15 Level 2 KeyCPP trend buttons.
+- Verify the correct room-qualified equipment and historical parameter.
+- Confirm that actual stored samples are rendered.
+- Verify all remaining eligible Level 3 process trends.
+- Test temperature, steady-state values, legitimate zero values and changing process measurements.
+- Verify historical retrieval across appropriate time ranges.
+- Verify consistent timestamps and engineering units.
+- Confirm that navigating between rooms does not reuse incorrect historical paths.
+
+Automatically capture screenshots of successful trend retrieval and any remaining failures.
+
+Preserve the Commission 06N.1 graphic corrections, including permanently visible parameter bubbles and independent connection status.
+
+## 10. History indicator verification
+
+Inspect the green historical trend indicator and its underlying binding.
+
+Determine whether it represents:
+
+- History configured.
+- Historical query available.
+- Stored samples available.
+
+Retain historical navigation for configured parameters even when current live data is unavailable.
+
+Do not misleadingly represent configured history as verified stored data.
+
+If necessary, add a concise tooltip or explicit empty-history message without redesigning the existing equipment cards.
+
+## 11. Safeguards
+
+- No InfluxDB server changes.
+- No OPC source mapping changes.
+- No physical process writes.
+- No equipment operation or method initiation.
+- No batch or equipment claim modifications.
+- No historian data deletion or backfilling.
+- No unnecessary service restarts.
+- No shared UDT changes when instance-level correction is sufficient.
+- Preserve all working MFCS and UNICORN mappings.
+- Preserve the existing SCADA appearance and navigation.
+- Do not access Unicorn-2 or workstation 172.16.81.70 while the client restriction remains in effect.
+
+Review active batch dependencies before applying changes that could affect historical attribution or reporting.
+
+Capture protected native configuration backups and exact rollback properties before deployment.
+
+## 12. Automated SAT regression additions
+
+Extend Commission 07 to include:
+
+- Configured versus actually stored history.
+- Valid constant-value historization.
+- Valid zero-value historization.
+- Changing-value historization.
+- Canonical process tag versus KeyCPP historical path.
+- Historical query and rendering consistency.
+- Independent retrieval of each configured CPP.
+- Correct room and equipment attribution.
+- Historical retrieval when live communication is unavailable.
+- Preservation of previously working TEMP trends.
+
+Use isolated test inputs where necessary. Do not inject synthetic production measurements.
+
+## 13. Deliverables
+
+Produce a timestamped `TBMC-COM06P-Historian-Review.zip` containing:
+
+1. Root-cause analysis.
+2. Complete 64-member historian diagnostic matrix.
+3. Working TEMP reference configuration.
+4. Before-and-after configuration differences.
+5. Historian storage verification results.
+6. Fifteen KeyCPP trend verification results.
+7. Level 3 trend verification results.
+8. Actual runtime screenshots.
+9. Automated regression test results.
+10. Rollback instructions.
+11. Updated SAT deficiencies and DS amendment requirements.
+
+## 14. Completion criteria
+
+Complete diagnosis and permanent correction in this commission.
+
+Do not return a diagnostic-only report if an authorized Ignition-side correction is available.
+
+For every eligible parameter, demonstrate that valid process measurements are stored and correctly retrievable.
+
+Distinguish configured history, verified storage and verified SCADA rendering.
+
+Any remaining unavailable parameters shall have individually documented blockers.
+
+If evidence conclusively identifies an InfluxDB-side problem, report it separately without modifying the server.
+
+Do not declare the commission complete solely because historyEnabled is true or the historical trend symbol is green.
