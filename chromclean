@@ -1,0 +1,126 @@
+# Commission 06M — UNICORN Data Availability and Graphic Quality Handling
+
+## Objective
+
+Correct the overly restrictive UNICORN process data availability logic in the TBMC SCADA application. Establish independent parameter-level quality handling consistent with Cytiva UNICORN OPC behavior.
+
+Preserve the existing permanent AVA25 and AVA150 OPC mappings.
+
+## 1. Review existing implementation
+
+Inspect the current published versions of:
+
+- cppHelpers.room815AvantIdentity()
+- cppHelpers.room815AvantHasData()
+- cppHelpers.room815AvantAvailable()
+- vwEquipParamCard-Large
+- vwCPPCardSmall
+
+Use the Commission 06L.1 final published resources as the baseline.
+
+Identify all conditions that suppress individual measurements, equipment cards and historical trend access.
+
+## 2. Verify actual UNICORN behavior
+
+Use the existing Ignition OPC connections:
+
+- AVA25: Unicorn-2 / Avant3119961
+- AVA150: Unicorn-4 / Avant3124800
+
+Read and record the following individually:
+
+- InstrumentStatus
+- InstrumentStatusConnection
+- RunState
+- Conductivity
+- Flow Rate
+- Pressure
+- pH
+- UV Absorbance
+- Gradient / Conc B
+
+Capture exact OPC item paths, raw values, quality codes and timestamps. Compare direct OPC reads against effective Ignition source tags, KeyCPP references and displayed values.
+
+Use bounded read-only operations through the existing Ignition connections.
+
+Do not require an active method as a universal prerequisite for measurement availability.
+
+Distinguish disconnected equipment, unavailable sensors, idle measurements, stale data and actual communication errors.
+
+## 3. Implement permanent graphic corrections
+
+Remove the all-or-nothing requirement that all displayed CPPs must have valid values.
+
+Evaluate each process measurement independently.
+
+Retain protection against null values, bad quality, Good_NoData, invalid source references, stale or confirmed disconnected-instrument data and verified vendor sentinel values.
+
+Do not reject valid zero measurements.
+
+Separate:
+
+- Equipment enabled state.
+- OPC server connectivity.
+- Physical instrument connectivity.
+- Instrument operating state.
+- Individual measurement quality.
+
+Where appropriate, use dedicated read-only instrument status tags instead of repeated synchronous OPC reads in Perspective transforms.
+
+A missing or unreadable status node must be represented as unknown, not automatically treated as proof that every measurement is invalid. Do not represent unverified or stale values as live.
+
+Support partial-data display and historical trend retrieval independently of current process data availability.
+
+Avoid hard-coded Room 815-specific availability logic where a reusable equipment-level implementation can be safely established.
+
+## 4. Verification
+
+Perform isolated logic tests covering:
+
+- All three CPPs valid.
+- Only one CPP valid.
+- Two CPPs valid.
+- Valid zero flow.
+- Good_NoData.
+- Bad quality.
+- Unknown instrument status.
+- Confirmed disconnected instrument.
+- Disabled equipment.
+- Connected idle instrument.
+- Connected running instrument.
+
+Use synthetic test inputs only in isolated test contexts. Never write test data to real OPC tags or production historian records.
+
+Verify navigation and room-qualified bindings across all four rooms.
+
+Confirm that the five existing MFCS bioreactor integrations remain unchanged.
+
+## 5. Deployment safeguards
+
+Do not modify existing UNICORN OPC endpoints or validated process mappings without specific contradictory evidence.
+
+Do not command instruments, start methods, take control of UNICORN systems or write physical process values.
+
+Do not create additional direct OPC client sessions that may interfere with the existing connections.
+
+Back up affected resources and publish the verified corrections permanently through the established Designer deployment procedure.
+
+Preserve batch logic, equipment claims, security and existing historian configuration.
+
+## 6. Deliverables
+
+Produce a timestamped Commission 06M review ZIP containing:
+
+- Existing restrictive logic assessment.
+- Vendor documentation references.
+- Parameter-level OPC read results.
+- Before/after resource differences.
+- Updated availability and quality-state matrix.
+- Automated logic test results.
+- Actual SCADA screenshots.
+- Rollback instructions.
+- Remaining connected-idle and operating equipment verification items.
+
+Add the new quality-handling regression cases to the Commission 07 automated SAT test suite.
+
+Do not claim physical equipment SAT completion without actual instrument verification.
