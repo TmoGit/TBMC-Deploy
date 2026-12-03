@@ -1,0 +1,551 @@
+# TBMC Commission 06Q.4 — Final Production Remediation and Closeout
+
+**Target:** TP-IGN01 — 172.16.81.201  
+**Execution mode:** Implement, selectively publish, verify and close out  
+**Predecessor:** All completed 06Q through 06Q.4 activities
+
+## 1. Owner direction
+
+Complete the remaining production application remediation without initiating another general diagnostic exercise.
+
+The future separate DEV server is not a blanket prerequisite for production corrections.
+
+Reuse all previously developed candidate resources, database fixtures, automated tests, native exports, deployment tools and commissioning evidence.
+
+Do not repeat completed activities unless fresh readback is required for deployment safety.
+
+Complete all independently executable work and consolidate any genuinely outstanding authorization requirements into one request.
+
+## 2. Correct journal Unicode compatibility
+
+The production `ignition_config.batch_terminal_operation` table has been created and verified.
+
+Correct the inherited latin1 encoding on this new journal table only.
+
+Before execution, verify that the journal remains empty and capture its current native DDL.
+
+Apply the following narrowly scoped migration after owner authorization:
+
+```sql
+ALTER TABLE ignition_config.batch_terminal_operation
+    DEFAULT CHARACTER SET utf8mb4
+    COLLATE utf8mb4_bin,
+    MODIFY COLUMN batch_path
+        VARCHAR(1024)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+        NOT NULL,
+    MODIFY COLUMN action_name
+        VARCHAR(8)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+        NOT NULL,
+    MODIFY COLUMN requested_by
+        VARCHAR(255)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+        NOT NULL,
+    MODIFY COLUMN session_id
+        VARCHAR(255)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+        NOT NULL,
+    MODIFY COLUMN snapshot_json
+        MEDIUMTEXT
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+        NOT NULL,
+    MODIFY COLUMN last_error
+        VARCHAR(255)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+        NULL;
+```
+
+Preserve the existing run_uid primary key, binary collation, phase definition and timestamp behavior.
+
+Verify:
+
+- All textual columns support utf8mb4.
+- Traditional Chinese operator names round-trip correctly.
+- Unicode batch paths round-trip correctly.
+- JSON snapshots preserve Unicode characters.
+- Ignition's actual JDBC connection supports the required encoding.
+- The application database account has SELECT, INSERT and UPDATE permissions.
+- The journal remains empty following rolled-back verification.
+
+Do not modify the encoding or configuration of any other production table.
+
+## 3. Confirm completed claim reconciliation
+
+The nine approved orphaned LOADED claims associated with TEST setups 303 and 306 have already been released.
+
+Do not repeat the cleanup transaction.
+
+Verify the current claim inventory and reconcile any legitimate changes since the previous readback of:
+
+- 916 RELEASED claims.
+- Zero LOADED claims.
+
+Preserve all historical claim and audit records.
+
+Do not automatically release any newly created claims.
+
+## 4. Complete batch lifecycle candidate readiness
+
+Reuse the journal-based recovery implementation developed during 06Q.4.
+
+Perform a final review of the existing candidate resources, specifically:
+
+- BatchTerminal.
+- BatchLoad.
+- BatchAudit.
+- BatchEquipmentClaims.
+- BatchCard event scripts.
+- Abort confirmation.
+- Complete confirmation.
+- Report-cache generation.
+- Timer and acquisition handling.
+
+Verify that the operation journal prevents duplicate or conflicting terminal actions for the same immutable runtime UID.
+
+Verify that recovery can resume after partial failure or interruption.
+
+Equipment claims shall not become available to another execution while the corresponding acquisition remains active or incompletely terminated.
+
+Ensure the journal preserves sufficient information to reconcile incomplete operations without rewriting earlier audit identities.
+
+Reuse the seven passing MariaDB fixture cases and eighteen successfully compiled Ignition Jython scripts.
+
+Resolve any remaining confirmed candidate defects before publication.
+
+## 5. Production deployment
+
+Perform a fresh production dependency assessment.
+
+Verify:
+
+- Active and loaded batch states.
+- Current acquisition activity.
+- Equipment claim ownership.
+- Pending journal operations.
+- Gateway timer and scheduled-event activity.
+- Pending report-cache operations.
+- Required database permissions.
+
+Capture protected native rollback exports of all affected resources.
+
+Following authorized deployment clearance, selectively publish the validated batch lifecycle corrections.
+
+Do not restore or overwrite the entire production project.
+
+Verify the actual published resource versions and database connectivity.
+
+Confirm that no existing production batch, audit, claim or historical measurement was unintentionally modified.
+
+Avoid unnecessary Gateway or Windows service restarts.
+
+## 6. Batch lifecycle runtime verification
+
+Prepare and execute a consolidated, authorized SAT-style functional test using designated acquisition-safe TEST resources.
+
+Evaluate existing TEST setups 303 and 306 for suitability, but do not assume their equipment assignments are safe merely because their previous claims were released.
+
+Identify exact test equipment paths and acquisition dependencies before execution.
+
+Do not issue commands to physical equipment or write synthetic measurements to production process tags or history.
+
+### Test A — Normal completion
+
+Verify:
+
+- Batch setup loading.
+- Unique runtime UID assignment.
+- Start behavior.
+- Timer progression.
+- Hold and Resume, where supported.
+- Complete confirmation.
+- Correct Complete terminal state.
+- Correct COMPLETE audit event.
+- Timer stop and reset.
+- Acquisition termination.
+- Correct execution-owned claim release.
+- Native report generation.
+- Journal completion.
+
+### Test B — Abort
+
+Verify:
+
+- Independent runtime UID.
+- Start and timer operation.
+- Cancelled Abort confirmation.
+- Confirmed Abort.
+- Correct Abort terminal state.
+- Correct ABORT audit event.
+- Timer stop and reset.
+- Acquisition termination.
+- Correct claim release.
+- Correct aborted report disposition.
+
+Verify Abort does not incorrectly generate Complete state or a COMPLETE audit event.
+
+### Test C — Immutable execution identity
+
+Execute two authorized test runs using the same saved batch setup and displayed batch name.
+
+Verify:
+
+- Distinct runtime UIDs.
+- Independent audit records.
+- Independent report identities.
+- Correct equipment associations.
+- Preservation of the first run's identity after the second run is loaded.
+- No reassignment of historical records.
+
+### Test D — Duplicate and invalid terminal actions
+
+Verify:
+
+- Repeated Abort.
+- Repeated Complete.
+- Stale confirmation requests.
+- Invalid actions after termination.
+- Session refresh following termination.
+
+Confirm that successful terminal actions cannot be duplicated and that conflicting requests cannot overwrite the recorded terminal disposition.
+
+### Test E — Equipment claim integrity
+
+Using authorized acquisition-safe resources, verify:
+
+- Exclusive claim ownership.
+- Correct contention handling.
+- Scoped release by runtime UID.
+- Prevention of cross-run claim release.
+- Correct claim disposition after Complete and Abort.
+- No orphaned claims following successful test completion.
+
+### Test F — Journal recovery
+
+Verify the actual Ignition runtime recovery mechanism using a specifically authorized test-only pending journal operation.
+
+Confirm that recovery:
+
+- Identifies the incomplete operation.
+- Resumes outstanding work.
+- Does not duplicate completed audit events.
+- Does not release another execution's claims.
+- Does not permit premature equipment reuse.
+- Produces an accurate final journal state.
+
+Do not interrupt production services or deliberately fail production database connections.
+
+Where destructive failure testing cannot safely be performed, retain the existing fixture evidence and defer that specific test to DEV or controlled SAT.
+
+## 7. Report verification
+
+Preserve the already published Perspective report-preview correction.
+
+Verify that Page/Reports continues to render properly.
+
+Generate fresh native PDFs for the newly executed authorized Complete and Abort test runs.
+
+Verify:
+
+- Visible immutable runtime UID.
+- Correct batch name and identity.
+- Correct terminal disposition.
+- Correct start and end timestamps.
+- Correct equipment associations.
+- Correct report-cache identity.
+- Correct historical query window.
+- Correct audit attribution.
+- No cross-run contamination.
+- Successful Perspective preview.
+- Successful PDF download.
+
+Capture actual screenshots and retain generated PDFs.
+
+Investigate the previously observed historical time display offset.
+
+Correct confirmed report timezone formatting defects without changing system clocks or stored historical timestamps.
+
+Retain the Reporting trial watermark as a licensing-dependent production-release item.
+
+## 8. Level 3 gauge closeout
+
+Preserve the successfully published out-of-range indication.
+
+Complete the existing 64-parameter gauge range register.
+
+For each parameter, document:
+
+- Equipment and parameter identity.
+- Engineering units.
+- Existing gauge minimum and maximum.
+- Approved or manufacturer-supported measurement range, where available.
+- Proposed visual display range.
+- Source of range information.
+- Existing alarm limits.
+- Required approval, if applicable.
+
+Correct confirmed display-range configuration errors using available approved engineering ranges.
+
+Do not select arbitrary ranges based only on current live measurements.
+
+Do not modify alarm limits, physical process limits, OPC scaling or instrument configuration.
+
+Where a replacement range cannot be substantiated, preserve the current configuration and explicit out-of-range indication.
+
+Verify actual Level 3 rendering.
+
+## 9. Historian and time synchronization closeout
+
+Preserve Commission 06P.1 historian configuration.
+
+The established baseline includes:
+
+- 64 MFCS process series.
+- Five-second historical evaluation.
+- Sixty-second maximum configured historical sample age.
+- Fifteen-minute default trend window.
+- 79 previously verified trend paths.
+
+Perform final read-only regression verification.
+
+Retain the trial-related historian interruption evidence and unexplained extended storage gaps for longer-duration verification following permanent licensing.
+
+Do not reopen sampling configuration without evidence of a specific correctable defect.
+
+Complete the outstanding authorization assessment for DEF-025 and DEF-026.
+
+Use authorized read-only credential metadata where available.
+
+Determine the disposition of previous historian test authorizations.
+
+Do not expose credentials or modify InfluxDB grants, tokens, buckets, retention or server configuration.
+
+If administrator access is required, document the exact remaining verification.
+
+Preserve the measured Windows domain time offset evidence of approximately 0.40 ms.
+
+Reconcile application, database, historian, audit and report timestamp presentation.
+
+Do not declare time synchronization formally accepted until the approved tolerance is established.
+
+## 10. Final production regression
+
+Verify that all previously commissioned functionality remains intact.
+
+### MFCS
+
+- Five commissioned bioreactors.
+- Both connected MFCS servers.
+- All 64 configured process parameters.
+- All 15 Level 2 KeyCPP references.
+- All 64 Level 3 historical parameters.
+- All 79 historical trend paths.
+
+Use closely synchronized tag reads and rendered values.
+
+### SCADA
+
+Navigate all four room screens:
+
+- Room 801.
+- Room 805.
+- Room 814.
+- Room 815.
+
+Verify:
+
+- All configured parameter bubbles remain visible.
+- Valid measurements remain visible.
+- Valid zero readings remain visible.
+- Unavailable values display No Data.
+- Equipment connection status remains independent.
+- No cross-room binding errors.
+- Historical navigation remains functional.
+- Level 3 out-of-range indications remain functional.
+- HOLD and ABORT controls remain accessible.
+
+### UNICORN
+
+Preserve the existing operating-state and quality-handling implementation.
+
+Execute the complete existing isolated UNICORN regression suite.
+
+Do not access, actively test, reconnect or modify Unicorn-2/workstation 172.16.81.70.
+
+Use isolated inputs for restricted equipment regression tests.
+
+## 11. Automated SAT preparation
+
+Consolidate all reusable commissioning test tools into the existing Commission 07 framework.
+
+Preserve all 99 original SAT acceptance criteria and all 27 original deficiency records.
+
+Include automated verification for:
+
+- Authentication and role permissions.
+- Application navigation.
+- Batch lifecycle.
+- Timer and acquisition behavior.
+- Immutable runtime UID.
+- Audit integrity.
+- Equipment claim ownership.
+- Report generation.
+- PDF content.
+- Perspective report preview.
+- Equipment data quality.
+- Gauge rendering.
+- Historian storage and retrieval.
+- Historical trends.
+- Time synchronization.
+- Protected configuration comparison.
+
+Automatically capture evidence, screenshots, query results, configuration versions, test timestamps and actual observed outcomes.
+
+Separate isolated tests, production runtime tests and physical equipment tests.
+
+Do not represent a synthetic test as a passed physical SAT.
+
+Prepare the executable Commission 07 dry-run backlog.
+
+## 12. Final deficiency reconciliation
+
+Reconcile every original SAT deficiency against current objective evidence.
+
+Specifically verify the final disposition of:
+
+- DEF-008 — Historian verification.
+- DEF-009 — Time synchronization.
+- DEF-012 — Control accessibility.
+- DEF-013 — Abort behavior.
+- DEF-014 — Runtime UID integrity.
+- DEF-015 — Report identity.
+- DEF-016 — Transition and audit policy.
+- DEF-018 — Equipment claim and failure testing.
+- DEF-019 — Report requirement reconciliation.
+- DEF-025 — Historical test authorization.
+- DEF-026 — Historian credential scope.
+- DEF-027 — Equipment data-quality presentation.
+
+Retain DEF-002 permanent licensing as a separate production-release activity.
+
+Classify each deficiency as:
+
+- Engineering corrected and runtime verified.
+- Corrected and deployed; formal SAT retest pending.
+- Previously resolved and verified.
+- Approval required.
+- Client dependency.
+- Deferred to controlled DEV or SAT testing.
+- Open confirmed defect.
+
+Do not overwrite the original November 23 SAT results.
+
+Identify any remaining application defect that can be independently corrected now and complete that correction within the authorized scope.
+
+## 13. Design Specification amendment
+
+Prepare the consolidated DS amendment covering all verified changes from Commission 06.
+
+Include:
+
+- Native MFCS OPC UA architecture.
+- Equipment mapping and source identification.
+- Canonical historical tag paths.
+- Historian sampling configuration.
+- Fifteen-minute default trend window.
+- Global parameter display behavior.
+- UNICORN operating-state logic.
+- Level 3 gauge behavior.
+- Batch lifecycle state transitions.
+- Immutable runtime execution identity.
+- Terminal-operation journal architecture.
+- Audit attribution.
+- Equipment claim ownership.
+- Recovery and reconciliation.
+- Report execution identity.
+- Timestamp and timezone handling.
+
+Insert actual verified application screenshots.
+
+Preserve approved requirements and identify proposed design amendments requiring formal review.
+
+## 14. Final production backups and release package
+
+Following successful authorized publication:
+
+- Capture the final native Ignition project export.
+- Capture affected UDT and tag configurations.
+- Capture the final journal schema.
+- Capture the database schema and authorized logical backup.
+- Capture the final Gateway backup.
+- Verify archive integrity.
+- Generate SHA-256 manifests.
+- Record the final production release identifier.
+- Document resource-level rollback procedures.
+
+Protect production backups and credentials.
+
+Do not commit sensitive database contents, credential values or private production records to an unsecured repository.
+
+Produce a sanitized transferable development package for future deployment to the separate DEV server.
+
+Do not establish the DEV environment on production.
+
+## 15. Required closeout deliverables
+
+Produce:
+
+`TBMC-COM06Q.4-Final-Production-Closeout-Review.zip`
+
+Include:
+
+01 — Executive Closeout Summary  
+02 — Production Release Manifest  
+03 — Journal Migration and Unicode Verification  
+04 — Equipment Claim Reconciliation Evidence  
+05 — Batch Lifecycle Deployment Evidence  
+06 — Abort and Complete Runtime Tests  
+07 — Immutable Runtime UID Verification  
+08 — Journal Recovery and Retry Verification  
+09 — Equipment Claim Integrity Tests  
+10 — Native PDF and Report Preview Evidence  
+11 — Gauge Range Register  
+12 — Historian Regression Verification  
+13 — Time Synchronization Assessment  
+14 — Final SCADA Runtime Screenshots  
+15 — Original SAT Deficiency Reconciliation  
+16 — Updated 99-Criteria SAT Traceability Matrix  
+17 — Commission 07 Automated Regression Suite  
+18 — Remaining Client Actions  
+19 — Remaining Acropolis Engineering Actions  
+20 — Consolidated DS Amendment  
+21 — Production Backup Verification  
+22 — Rollback Instructions  
+23 — Evidence Index and SHA-256 Manifest  
+24 — Future DEV Server Transfer Package
+
+## 16. Completion criteria
+
+Complete all independently authorized production corrections.
+
+Do not return another general diagnostic package.
+
+Do not repeat completed claim reconciliation or report-preview development.
+
+Do not defer all production work because destructive testing or future DEV testing remains outstanding.
+
+Where authorization is genuinely required, provide one consolidated request identifying exact resources, actions and risks.
+
+Leave the application in a stable, verified configuration.
+
+Preserve all existing equipment integrations, historical records and production security restrictions.
+
+No InfluxDB server modifications are authorized.
+
+Do not access Unicorn-2/workstation 172.16.81.70.
+
+Do not declare formal SAT acceptance.
+
+The final closeout package shall become the controlled engineering baseline for Commission 07.
+
+**END OF COMMISSION 06Q.4**
