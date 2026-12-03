@@ -1,0 +1,25 @@
+Continue Commission 06Q.4 toward production deployment.
+
+The journal-based lifecycle recovery implementation is accepted as the proposed engineering approach.
+
+Do not repeat completed development or diagnostic work.
+
+1. Present the exact CREATE TABLE migration, including columns, keys, constraints, indexes, expected permissions, deployment impact and rollback procedure, for owner approval.
+
+2. Confirm that the migration is additive and does not modify or delete existing production records. Verify compatibility with existing batch, audit, reporting and claim tables.
+
+3. Present the exact nine orphaned LOADED claims associated with TEST setups 306 and 303, together with the proposed scoped release transaction, for consolidated approval.
+
+4. Following explicit approval, execute the controlled migration and claim reconciliation with fresh dependency checks, protected backups and verified readback.
+
+5. Selectively publish the validated lifecycle resources after confirming production deployment readiness.
+
+6. Prepare a narrowly scoped, authorized runtime verification procedure using designated test resources to confirm actual Ignition timer behavior, Abort, Complete, audit UID preservation, claim release and journal recovery.
+
+7. Confirm the current status of the Perspective report preview correction. If still defective, complete the correction and verify actual rendering.
+
+8. Preserve all existing equipment integrations, historian settings, production records and validated SCADA graphics.
+
+Do not modify InfluxDB, access Unicorn-2 or establish a separate DEV environment on production.
+
+Return actual deployment evidence and an updated deficiency register. Do not initiate another general diagnostic cycle.
