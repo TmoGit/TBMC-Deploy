@@ -1,0 +1,192 @@
+Continue Commission 06Q.4 toward production deployment.
+
+The journal-based lifecycle recovery implementation is accepted as the proposed engineering approach.
+
+Do not repeat completed development or diagnostic work.
+
+1. Present the exact CREATE TABLE migration, including columns, keys, constraints, indexes, expected permissions, deployment impact and rollback procedure, for owner approval.
+
+2. Confirm that the migration is additive and does not modify or delete existing production records. Verify compatibility with existing batch, audit, reporting and claim tables.
+
+3. Present the exact nine orphaned LOADED claims associated with TEST setups 306 and 303, together with the proposed scoped release transaction, for consolidated approval.
+
+4. Following explicit approval, execute the controlled migration and claim reconciliation with fresh dependency checks, protected backups and verified readback.
+
+5. Selectively publish the validated lifecycle resources after confirming production deployment readiness.
+
+6. Prepare a narrowly scoped, authorized runtime verification procedure using designated test resources to confirm actual Ignition timer behavior, Abort, Complete, audit UID preservation, claim release and journal recovery.
+
+7. Confirm the current status of the Perspective report preview correction. If still defective, complete the correction and verify actual rendering.
+
+8. Preserve all existing equipment integrations, historian settings, production records and validated SCADA graphics.
+
+Do not modify InfluxDB, access Unicorn-2 or establish a separate DEV environment on production.
+
+Return actual deployment evidence and an updated deficiency register. Do not initiate another general diagnostic cycle.
+
+
+
+
+
+
+
+9:02 AM
+
+
+
+
+
+Worked for 2m 40s
+
+Commission 06Q.4 is ready for owner review. Live readback confirmed the target schema and all nine proposed claim rows. The lifecycle migration, claim release, selective publication, and runtime SAT remain pending.
+
+[Production approval package and runtime procedure](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/06Q.4-Production-Approval/Production-Approval.md) · [Updated deficiency register](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/06Q.4-Production-Approval/Deficiency-Matrix.csv)
+Exact migration
+Apply the following in ignition_config, the schema used by ignitionDB. [Reviewed migration file](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/20261203-072456-TBMC-COM06Q.4/terminal_operation_06q4.sql)
+CREATE TABLE batch_terminal_operation (
+    run_uid VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    batch_path VARCHAR(1024) NOT NULL,
+    action_name VARCHAR(8) NOT NULL,
+    requested_by VARCHAR(255) NOT NULL,
+    session_id VARCHAR(255) NOT NULL,
+    snapshot_json MEDIUMTEXT NOT NULL,
+    phase TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    last_error VARCHAR(255) NULL,
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (run_uid)
+) ENGINE=InnoDB;
+The migration is additive. It creates one empty table with a single primary-key index and no foreign keys, secondary indexes, or CHECK constraints. It performs no backfill, modification, or deletion of existing records. Live MariaDB 10.11.11 readback confirmed the expected columns and InnoDB engines for batch_setup, batch_equipment, batch_control_audit, batch_equipment_claims, and cache_batch_reporting_json. The generated runtime UID fits the existing audit, claim, and report-cache columns. Actual Gateway event integration remains a runtime SAT item.
+
+The migration operator needs CREATE. Ignition needs SELECT, INSERT, and UPDATE on the journal in addition to its existing table access. No grant changes are proposed. The archived DBA login was rejected, so execution requires an authorized DBA connection. The DDL implicitly commits and runs separately from the claim transaction. No service restart or existing-table rebuild is expected. Before the journal is used, rollback can drop the verified-empty table once it has no consumers. After use, retain the journal, reconcile pending operations, and restore the selectively exported Ignition resources.
+Nine claims for consolidated approval
+All nine live LOADED rows matched the protected review list exactly. The live join confirmed five rows for setup 306, LOAD audit 900, and four for setup 303, LOAD audit 899. Neither runtime UID had a report-cache row. The protected CSV contains the full runtime and equipment paths. [Exact claim list](/C:/TBMC/Secure/20261203-072456-TBMC-COM06Q.4/Claims-Requiring-Authorization.csv)
+Setup	Equipment	Claim ID
+306	AVA150	02e1d943-6218-4f63-a51c-fae4036653c0
+306	AVA25	24ab436c-1bda-4483-a727-93e47b944951
+306	IJM-01	349bd97d-72f0-4677-a052-00089eee3248
+306	REP-02	37f51509-3ab6-4694-8e5f-d0c41b5d4be0
+306	REP-01	ae81ff8c-6bc5-40eb-8bc7-18b4cdecfb99
+303	AVA25	bcffe172-e209-43ed-93ad-53328651ef0e
+303	BRX5-02-02	d19de910-3394-4a65-8bd2-8e17a92c20bf
+303	AVA150	d5b821f2-493a-4723-a3ab-e805638708c4
+303	BRX5-02-01	d98dd44c-372c-424c-b208-5080a60d41d4
+
+
+The proposed transaction locks and matches each claim by exact ID, runtime path, runtime UID, equipment path, and LOADED state. It updates only the state and two timestamps. The supplied SQL defaults to ROLLBACK. Commit requires fresh owner, acquisition, competing-claim, and worker checks, protected before images, exactly nine affected rows, and matching readback under lock. [Exact scoped release SQL](/C:/TBMC/Secure/20261203-072456-TBMC-COM06Q.4/Proposed-Claims-Reconciliation.sql)
+Deployment evidence and runtime gate
+The Perspective preview correction is already published. The production Page/Reports view hash still matches the corrected payload. The prior authenticated Supervisor session rendered both pages for completed TEST setups 252 and 263 and downloaded PDFs showing distinct runtime UIDs. I verified the current resource hash and reused the existing browser evidence. The Reporting trial watermark and historical time display offset remain SAT follow-ups. [Publication and rendering record](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/20261203-072456-TBMC-COM06Q.4/Review.md) · [252 preview](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/20261203-072456-TBMC-COM06Q.4/Preview-252-Page1.png) · [263 preview](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/20261203-072456-TBMC-COM06Q.4/Preview-263-Page1.png)
+
+The production schema had no journal table, and the TBMC project had no BatchTerminal resource. The prepared SAT procedure covers native timer stop and reset, distinct Abort and Complete outcomes, UID preservation, owned claim release, and recovery from a genuinely pending journal phase. Release readiness still requires fresh dependency and queue checks, verified backups, and designation of acquisition-safe TEST resources.
+
+Owner decision requested: Approve the exact migration and nine-row release, confirm that TEST setups 306 and 303 are abandoned, and designate the deployment window and TEST resources for runtime verification.
+
+      
+9:05 AM
+
+
+
+
+
+
+
+
+the batch terminal table has been created
+
+
+
+
+
+
+
+9:16 AM
+
+
+
+
+
+Worked for 20s
+
+Verified that ignition_config.batch_terminal_operation exists in production and matches the reviewed migration. It is an empty InnoDB table with run_uid as its sole primary key. The readback showed 9 LOADED claims and 907 RELEASED claims.
+
+The table inherited the schema’s latin1 default for text fields other than run_uid. Before lifecycle publication, verify that expected operator names and journal snapshot text round-trip correctly. The DDL backup record remains unverified.
+
+The nine-claim release still requires explicit owner approval. Selective lifecycle publication and runtime SAT remain pending.
+
+[Production schema readback](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/06Q.4-Production-Approval/Journal-Migration-Readback.tsv) · [Updated deficiency register](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/06Q.4-Production-Approval/Deficiency-Matrix.csv)
+
+      
+9:16 AM
+
+
+
+
+
+
+
+
+i give owner approval
+
+
+
+
+
+
+
+9:17 AM
+
+
+
+
+
+Worked for 4m 12s
+
+All nine approved orphan claims were released in production at 09:20:53 Taipei time. A fresh connection verified that only the nine approved rows changed and that linked setup, equipment, audit, and report-cache records matched their before images. The claim table now has 916 RELEASED rows and zero LOADED rows. The protected Gateway backup passed its integrity check, and the logical database dump completed.
+
+Lifecycle publication and runtime SAT are pending. The journal is empty. A read-only check showed that its inherited latin1 encoding loses Traditional Chinese characters, which can affect stored operator names and batch paths. The remaining decisions are approval to set the empty journal’s text columns to utf8mb4 and designation of the TEST setup, equipment paths, and recovery method for runtime SAT.
+
+The previously verified Perspective Reports correction remains published and its production hash still matches.
+
+[Committed reconciliation evidence](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/06Q.4-Production-Approval/Claim-Reconciliation-Evidence.json) · [Protected backup hashes](/C:/TBMC/Secure/06Q.4-Approved-Reconciliation/Backup-SHA256.csv) · [Updated deficiency register](/C:/Users/user/Desktop/TBMC-Deploy-main/artifacts/06Q.4-Production-Approval/Deficiency-Matrix.csv)
+
+      
+9:21 AM
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Work locallyLocal
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Full access
+GPT-6.2 Sol LightGPT-6.2 SolLight    IDE context
