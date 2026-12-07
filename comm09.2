@@ -1,0 +1,52 @@
+# Commission 09.2 — Functional Security Verification
+
+Preserve the four successfully provisioned demonstration accounts and their generated passwords.
+
+The completed screen-access tests establish authentication and navigation permissions but do not demonstrate full compliance with the DS security matrix.
+
+Continue with functional security verification using separate authenticated Perspective sessions for each account.
+
+Verify the following:
+
+1. Administrator:
+   - Gateway configuration access.
+   - User and security administration access.
+   - Determine whether the demonstration Administrator should also have Supervisor application permissions. Report the current behavior without automatically expanding privileges.
+
+2. Supervisor:
+   - Batch Setup screen and Save/Load permissions.
+   - Runtime batch control permissions.
+   - Alarm setpoint editing permissions.
+   - Equipment Tag Browser staging and save permissions.
+   - Audit Trail and batch audit review.
+   - Report selection and export.
+
+3. Operator:
+   - Batch Setup and authorized runtime workflow permissions.
+   - Charts and report functionality.
+   - Alarm acknowledgement and permitted alarm actions.
+   - Denial of alarm setpoint modifications.
+   - Denial of tag configuration staging and saving.
+   - Denial of unauthorized audit access.
+
+4. Viewer:
+   - Main Overview access.
+   - No access to Level 2 or Level 3 equipment details.
+   - No access to batch controls or configuration functions.
+   - Verify that restricted functionality cannot be accessed through direct navigation.
+
+5. Security enforcement:
+   - Verify server-side authorization, not merely button visibility.
+   - Verify logout and session inactivity behavior.
+   - Confirm rejected restricted actions do not change application state.
+   - Preserve approved site-policy restrictions for Abort, Archive and audit access.
+
+Use non-destructive tests, configuration inspection and approved isolated test fixtures. Do not modify actual equipment, active batch records, production alarm setpoints or live tag configurations.
+
+Capture screenshots of permitted and denied functionality for each role.
+
+Update the complete DS security matrix with PASS, FAIL, BLOCKED or NOT TESTED results and corresponding evidence.
+
+Prepare a concise government agency demonstration walkthrough and verify that the designated credential custodian can independently retrieve all four passwords securely.
+
+Do not regenerate passwords or recreate accounts that have already passed authentication testing.
