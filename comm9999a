@@ -1,0 +1,34 @@
+# Commission 09.1 — Account Provisioning Continuation
+
+Resume Commission 09 from the completed read-only assessment. Do not repeat the initial discovery or produce another planning-only review package.
+
+## Execution authorization
+
+Proceed with temporary local Ignition demonstration accounts using the existing approved internal identity provider, subject to TBMC authorization. Permanent Microsoft Entra ID integration remains a separate activity.
+
+The four required accounts are:
+
+- TBMC_Demo_Admin
+- TBMC_Demo_Supervisor
+- TBMC_Demo_Operator
+- TBMC_Demo_Viewer
+
+Generate a unique, cryptographically random password of at least 24 characters for each account.
+
+## Resolve outstanding prerequisites
+
+1. Use the existing authorized Gateway administrator access and previously established authentication methods. If an interactive login is necessary, request that specific action from me once.
+2. Capture a fresh protected Gateway backup and verify an independent administrator recovery path before changing security configuration.
+3. Use the current supported Ignition user-management and identity-provider configuration interfaces.
+4. Establish a restricted credential handoff file under C:\TBMC\Secure\COM09.
+5. The absence of Git metadata is not a blocker. Record the available workspace identity and relevant file hashes instead.
+6. The DS security matrix on pages 81–86 has already been reviewed. Do not block execution solely because rendered pagination or formal document approval metadata is unavailable. Record the documentation limitation separately.
+
+## Required role assignments
+
+- Administrator: existing native Gateway Administrator permissions. Verify application privileges independently.
+- Supervisor: existing application Supervisor security level.
+- Operator: existing application User security level.
+- Viewer: authenticated view-only access to the Main Overview screen.
+
+Do not require anonymous access to establish the named Viewer account. Preserve the existing authentication requirement and document any difference from the DS public
