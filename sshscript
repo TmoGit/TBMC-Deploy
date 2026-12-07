@@ -1,0 +1,59 @@
+
+$ErrorActionPreference = "Stop"
+
+$DevIP = "10.1.0.133"
+$MainIP = "172.16.81.201"
+
+# Verify correct target server
+if (-not (Get-NetIPAddress -AddressFamily IPv4 |
+    Where-Object {$_.IPAddress -eq $DevIP})) {
+    throw "Wrong server! Expected $DevIP"
+}
+
+Write-Host "`n=== INSTALLING OPENSSH SERVER ===" -ForegroundColor Cyan
+
+$cap = Get-WindowsCapability -Online -Name "OpenSSH.Server~~~~0.0.1.0"
+
+if ($cap.State -ne "Installed") {
+    Add-WindowsCapability -Online -Name "OpenSSH.Server~~~~0.0.1.0"
+}
+
+Write-Host "`n=== CONFIGURING FIREWALL ===" -ForegroundColor Cyan
+
+$rule = Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -ErrorAction SilentlyContinue
+
+if ($rule) {
+    Set-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -Enabled True -RemoteAddress $MainIP -Profile Any
+} else {
+    New-NetFirewallRule -Name "OpenSSH-Server-In-TCP" -DisplayName "OpenSSH Server - TBMC Deployment" -Enabled True -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow -RemoteAddress $MainIP -Profile Any
+}
+
+Write-Host "`n=== STARTING SSH SERVICE ===" -ForegroundColor Cyan
+
+Set-Service -Name sshd -StartupType Automatic
+Start-Service sshd
+Get-Service sshd
+
+Write-Host "`n=== TESTING LOCAL PORT 22 ===" -ForegroundColor Cyan
+
+Test-NetConnection 127.0.0.1 -Port 22
+
+Write-Host "`n=== LISTENING PORTS ===" -ForegroundColor Cyan
+
+netstat -ano | findstr ":22 "
+
+Write-Host "`n=== FIREWALL SOURCE SCOPE ===" -ForegroundColor Cyan
+
+Get-NetFirewallRule -Name "OpenSSH-Server-In-TCP" |
+Get-NetFirewallAddressFilter
+
+Write-Host "`n=== SSH HOST KEY FINGERPRINT ===" -ForegroundColor Cyan
+
+& "$env:WINDIR\System32\OpenSSH\ssh-keygen.exe" -lf "$env:ProgramData\ssh\ssh_host_ed25519_key.pub"
+
+Write-Host "`n=== SERVER IDENTITY ===" -ForegroundColor Cyan
+
+hostname
+whoami
+
+Write-Host "`n=== SSH BOOTSTRAP COMPLETE ===" -ForegroundColor Green
