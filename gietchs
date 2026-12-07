@@ -1,0 +1,30 @@
+Continue Commission 08 immediately.
+
+The TBMC-Deploy repository contains the original migration artifacts, corrected MariaDB backup, restore scripts, database verification evidence and subsequent application commissions.
+
+The November 4–5 corrected database migration explicitly verified 20 tables, zero views, zero stored routines, zero triggers and zero scheduled events. The current 23-table inventory must be reconciled against subsequent schema changes in the repository, particularly Commission 06Q.
+
+Review these original migration records:
+
+- TBMC-Corrected-Backup-Verification.json
+- TBMC-Corrected-Backup-Isolated-Test.json
+- TBMC-Contextual-Restore.json
+- TBMC-Ignition-Migration-Report.md
+- Subsequent database migration scripts and commission evidence
+
+Use the existing repository and retained local migration artifacts to resolve the database completeness question. Do not assume that an export permission error means additional database objects exist.
+
+Inspect subsequent schema changes and application dependencies. Record any genuine unresolved discrepancies.
+
+Continue all remaining DEV deployment activities, including:
+
+- Complete simulated equipment mapping.
+- Verify all database and historian connections are local to DEV.
+- Review startup scripts and external dependencies.
+- Activate the restored TBMC application once safe.
+- Verify graphics, navigation and authentication.
+- Execute batch setup, lifecycle, reporting and historian smoke tests against the isolated DEV environment.
+
+Do not request another DBA export unless you identify a specific missing database object that cannot be recovered from existing artifacts or verified through authorized inspection.
+
+Preserve production unchanged. Do not stop at another interim report. Complete all unblocked deployment activities.
