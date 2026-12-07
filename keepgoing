@@ -1,0 +1,9 @@
+Continue Commission 08 in execution mode. You are authorized to install software, configure services, establish DEV network isolation, transfer the full MariaDB database, restore the Ignition Gateway, configure local InfluxDB, establish simulated equipment connections and execute smoke tests on 10.1.0.133.
+
+Resolve outstanding isolation and rollback prerequisites yourself using the established SSH connection. Do not treat an incomplete prerequisite as a reason to stop when you have the tools and authorization to resolve it.
+
+Do not repeat completed preflight checks or generate another interim review package. Continue through each deployment phase, correct errors as encountered, and preserve completed work.
+
+Production TP-IGN01 remains a read-only deployment source. Verify DEV isolation before restoring or activating production-derived configuration.
+
+Only stop if you encounter a genuine technical blocker requiring my direct intervention. Otherwise, continue until the DEV deployment and smoke tests are complete.
