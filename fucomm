@@ -1,0 +1,16 @@
+Perform a targeted post-Commission 13.2 OPC connection verification on TP-IGN01.
+
+1. Open Gateway OPC Connections status.
+2. Record every configured connection name, endpoint, connection state and exact fault message.
+3. Identify the endpoints associated with MFCS_OPCUA and Unicorn-2.
+4. Compare their current configurations against the pre-Commission 13.2 Gateway backup and previous commissioning evidence.
+5. Inspect Gateway logs to determine when each connection entered its faulted state.
+6. Test TCP connectivity from TP-IGN01 to each configured endpoint.
+7. Determine whether each fault is caused by equipment availability, networking, certificate trust, licensing, service availability or an Ignition configuration change.
+8. Correct any confirmed regression introduced by Commission 13.2 using the previously verified configuration, provided the correction will not interrupt active equipment operation.
+9. Do not restart the Gateway, change equipment-side configuration or disturb working OPC connections.
+10. Record the results in the existing SAT gap register.
+
+Verify that the permanent Get_CSV_Data timer and both historian providers remain operational.
+
+Execute these checks now. Do not repeat the CSV development commission.
