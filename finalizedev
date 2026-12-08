@@ -1,0 +1,16 @@
+Execute Commission 08.1 — Final DEV Deployment Reconciliation.
+
+Preserve the working DEV deployment at 10.1.0.133. Do not reinstall or repeat completed Commission 08 activities.
+
+Resolve the four remaining deficiencies:
+
+1. Compare the deployed batch lifecycle resources against the final Commission 06Q.4 repository artifacts. Restore the intended terminal journal write and recovery functionality.
+2. Correct the historical Load audit-link mutation when a saved batch setup is reused. Verify immutable runtime identifiers and historical audit associations across repeated executions.
+3. Verify actual PDF download from the Perspective browser session, including file existence, validity and correct runtime batch association.
+4. Complete and verify the post-activation DEV Gateway and MariaDB backup, including recovery instructions.
+
+Perform all remediation and write-capable testing exclusively on DEV using simulated equipment and local databases.
+
+Use the existing SSH connection and TBMC-Deploy repository on TP-IGN01. Production remains read-only.
+
+Preserve all previously passed Commission 08 functionality. Execute the necessary regression tests and return a consolidated closeout package. Continue through all unblocked work without stopping for interim assessments.
