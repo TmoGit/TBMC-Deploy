@@ -1,0 +1,1405 @@
+# Commission 13.2 Rev 03 — Universal CSV Equipment Acquisition, Integration and Functional Verification
+
+**Project:** TBMC Equipment Monitoring System  
+**Organization:** Acropolis Engineers  
+**Execution target:** TP-IGN01 — 172.16.81.201  
+**Execution mode:** Authorized pre-release development and commissioning  
+**Revision:** 03 — Consolidated execution commission  
+**Predecessors:** Commission 06Q.4, 08, 08.1 and 13.1  
+**Repository:** https://github.com/TmoGit/TBMC-Deploy
+
+This commission supersedes all previous Commission 13.2 revisions. No additional execution override is required.
+
+---
+
+# 1. Objective
+
+Implement, configure, deploy and functionally verify a universal CSV equipment acquisition interface directly within the existing TBMC Ignition application on TP-IGN01.
+
+The interface shall support automated ingestion of analytical equipment results and timestamped process measurements from equipment-generated CSV files.
+
+The completed system shall automatically:
+
+- Monitor configurable equipment export directories.
+- Detect new and modified CSV files.
+- Determine file readiness.
+- Parse and validate measurement records.
+- Map measurements into existing equipment tags.
+- Preserve original acquisition timestamps.
+- Store historical measurements in the existing historian architecture.
+- Update equipment graphics and diagnostic information.
+- Associate data with applicable batch records.
+- Prevent duplicate processing.
+- Recover from interrupted imports and Gateway restarts.
+- Archive processed files and retain processing evidence.
+
+Reuse existing Ignition functionality, equipment UDTs, application resources, historian interfaces and contextual database structures wherever possible.
+
+The intended end state is a fully functional and tested acquisition infrastructure awaiting only the actual equipment export configuration, final network folder connections and vendor-specific CSV mapping.
+
+# 2. Execution authority and operating environment
+
+Execute directly on TP-IGN01.
+
+The production system has not been formally released or SAT accepted and remains under active engineering development.
+
+The engineer authorizes the application, scripting, tag, directory, compatible module and contextual database changes necessary to complete this commission.
+
+Do not redirect development to TBMC-DEV.
+
+Do not require an additional production promotion commission for this work.
+
+Existing operational equipment connections and historical records shall remain protected.
+
+## 2.1 Environment
+
+| Component | Target |
+|---|---|
+| Ignition Gateway | TP-IGN01 |
+| Gateway IP | 172.16.81.201 |
+| Expected Ignition version | 8.3.4 |
+| Contextual database | Existing local MariaDB |
+| Historian | Existing Kymera InfluxDB History Provider |
+| InfluxDB server | 10.1.0.132 |
+| Production historian bucket | TBMC-Sensor-Data |
+| Historical provider name | InfluxDB — verify actual configuration |
+| Synthetic testing | Existing approved commissioning provider and bucket |
+| DEV environment | TBMC-DEV, 10.1.0.133 |
+| DEV synchronization | Deferred until final project reconciliation |
+
+Verify actual installed versions and resource names before implementing changes.
+
+# 3. Mandatory execution continuity
+
+This is an implementation commission, not an assessment or planning commission.
+
+Proceed through discovery, design reconciliation, implementation, deployment, testing, remediation and closeout.
+
+Do not stop after:
+
+- Reviewing installed modules.
+- Reviewing the repository.
+- Identifying missing CSV resources.
+- Preparing an implementation plan.
+- Creating scripts without deploying them.
+- Creating database migration scripts without executing them.
+- Identifying ordinary scripting or configuration errors.
+- Encountering unsupported API syntax that can be corrected.
+- Discovering unavailable physical equipment.
+- Discovering missing vendor CSV examples.
+- Discovering that a native CSV provider is read-only.
+- Encountering an optional module or feature that is unavailable.
+- Completing only the first equipment configuration.
+
+Resolve ordinary engineering problems independently using the existing repository, installed software, official documentation, local configuration and available authorized access.
+
+If an individual workstream is blocked, continue all other unblocked workstreams.
+
+## 3.1 Genuine barriers
+
+Escalation is appropriate only when a specific activity requires:
+
+- Credentials or permissions that are genuinely unavailable.
+- A software purchase or unavailable license entitlement.
+- An incompatible or unsupported software change.
+- A maintenance action that would interrupt an active physical equipment run.
+- An infrastructure change outside the authorized scope.
+- A database or historian operation that cannot be isolated from existing operational records.
+- A physical equipment connection or vendor-side configuration requiring onsite personnel.
+- A design decision with material operational consequences that cannot be resolved from existing requirements.
+
+Identify the exact failing layer, evidence, attempted resolution and minimum assistance required.
+
+Do not stop the entire commission because one activity is blocked.
+
+# 4. Baseline and rollback preparation
+
+Before implementation, capture an appropriate recoverable baseline.
+
+Include:
+
+- Current Gateway configuration and project resources.
+- Relevant tag and UDT exports.
+- Existing MariaDB schema and affected tables.
+- Historian configuration.
+- Existing equipment mappings.
+- Existing CSV-related resources.
+- Existing project scripting libraries.
+- Current module inventory.
+- Current batch lifecycle and reporting configuration.
+
+Preserve:
+
+- MFCS connections.
+- UNICORN connections.
+- Existing OPC UA tag mappings.
+- Existing historian data.
+- Commission 06Q.4 terminal journal functionality.
+- Batch runtime UID integrity.
+- Historical Load audit associations.
+- Report generation and browser PDF download.
+- Security configuration and existing user accounts.
+- Completed graphics and navigation.
+- Any completed Commission 09.3 security remediation.
+
+Inspect active equipment and batch activity before changes.
+
+Do not perform an unnecessary Gateway restart, full Gateway restore or equipment service restart.
+
+Use targeted resource rollback wherever possible.
+
+# 5. Existing functionality and module discovery
+
+Inspect the current Gateway and TBMC-Deploy repository for existing CSV implementation resources.
+
+Identify:
+
+- Native CSV Historian availability.
+- Existing CSV import scripts.
+- Existing CSV acquisition project resources.
+- CSV source-type configuration.
+- CSV-specific UDTs or equipment tags.
+- Existing file monitoring functionality.
+- Directory configuration.
+- Existing column mapping resources.
+- Existing ingestion or recovery journals.
+- Existing CSV equipment graphics.
+- Existing report integration.
+- Historical write functionality.
+
+Extend existing resources rather than creating duplicate implementations.
+
+## 5.1 Module inventory
+
+Record:
+
+- Ignition version.
+- Historian Core Module version and state.
+- CSV Historian availability.
+- Kymera module version and state.
+- Relevant module license or trial status.
+- Supported historical write APIs.
+
+Inspect the Gateway historian creation interface for the native CSV Historian.
+
+The native CSV Historian is a read-only historical provider. Do not assume it provides automatic directory monitoring, multi-file ingestion or permanent transfer into Kymera.
+
+## 5.2 Module installation
+
+If a genuinely required module is absent:
+
+1. Identify its exact name and purpose.
+2. Verify compatibility with installed Ignition.
+3. Locate the official vendor download.
+4. Determine licensing requirements.
+5. Download and stage the compatible module where available.
+6. Install using the supported Gateway procedure if authorized and operationally safe.
+7. Verify Gateway and existing module health.
+
+Do not purchase licenses or upgrade Ignition without approval.
+
+Do not install an unnecessary module simply because its name contains CSV.
+
+If the native CSV Historian is unavailable, continue development using the supported scripting and historian interfaces.
+
+# 6. Complete equipment scope
+
+Include all eight equipment instances below.
+
+| Room | Equipment ID | Equipment | Documented IP | Interface |
+|---|---|---|---|---|
+| 801 | REB-01 | 908 Devices / Repligen REBEL | 172.16.81.16 | CSV |
+| 801 | RAM-01 | Tornado HFPP785 Raman | 172.16.81.17 | OPC UA preferred / CSV fallback |
+| 801 | FLE-01 | Nova BioProfile FLEX2 | 172.16.81.21 | OPC UA preferred / CSV fallback |
+| 805 | IJM-01 | KNAUER IJM NanoScaler | 172.16.81.40 | CSV / OPC UA alternative |
+| 805 | REP-01 | Repligen KrosFlo KR2i TFF | 172.16.81.38 | CSV only |
+| 805 | REP-02 | Repligen KrosFlo KR2i TFF | 172.16.81.41 | CSV only |
+| 805 | REP-03 | Repligen KrosFlo KR2i TFF | 172.16.81.42 | CSV only |
+| 815 | REP-01 | Repligen KrosFlo KR2i TFF | 172.16.81.71 | CSV only |
+
+The Room 815 Repligen IP reflects Bill's December 3 correction.
+
+Do not assign 172.16.81.70 to Repligen. That address is an existing UNICORN workstation.
+
+Reconcile this register with:
+
+- Original TBMC PAD Ignition Equipment List.
+- Network Architecture Rev C.
+- Digital Design Specification.
+- Latest corrected equipment register.
+- Existing Ignition equipment hierarchy.
+- Existing KeyCPP configuration.
+- Commission 13.1 discovery evidence.
+
+Preserve existing equipment identities.
+
+Room 805 REP-01 and Room 815 REP-01 are different physical equipment instances.
+
+Use the full equipment hierarchy or a room-qualified identifier for all internal processing, directories, historian paths, import records and batch associations.
+
+# 7. Current equipment discovery baseline
+
+Use the existing network discovery results.
+
+| Equipment/IP | Current finding |
+|---|---|
+| REBEL .16 | No positive network response |
+| Tornado .17 | TCP 135, 139 and 445 responding; hostname DESKTOP-TH7IQEJ |
+| FLEX2 .21 | No positive network response |
+| NanoScaler .40 | TCP 135, 139 and 445 responding |
+| Repligen .38 | No response in previous ICMP discovery |
+| Repligen .41 | No response in previous ICMP discovery |
+| Repligen .42 | No response in previous ICMP discovery |
+| Repligen .71 | No response in previous ICMP discovery |
+| Unknown .113 | VNC available; shared password unsuccessful |
+| Unknown .114 | VNC available; shared password unsuccessful |
+| .251 and .252 | Check Point firewall infrastructure; excluded |
+
+Do not repeat unnecessary network scans.
+
+Do not investigate firewall administration interfaces.
+
+Do not attempt additional password guesses.
+
+Missing physical equipment connectivity is not a blocker to this development commission.
+
+# 8. Universal CSV infrastructure
+
+Create an environment-appropriate directory structure on TP-IGN01.
+
+Proposed root:
+
+C:\TBMC\CSV\
+
+Provide directories for:
+
+- Incoming
+- Processing
+- Archive
+- Rejected
+- Configuration
+- Simulation
+- Logs
+
+Provide independent room-qualified equipment directories.
+
+Proposed equipment identities:
+
+- Room801/REB-01
+- Room801/RAM-01
+- Room801/FLE-01
+- Room805/IJM-01
+- Room805/REP-01
+- Room805/REP-02
+- Room805/REP-03
+- Room815/REP-01
+
+Adapt this structure to existing application conventions.
+
+Do not duplicate existing directory infrastructure if equivalent functionality is already available.
+
+## 8.1 Equipment-push acquisition
+
+Support equipment-generated CSV files being automatically exported into a centralized network share.
+
+Example future destination:
+
+\\TP-IGN01\TBMC-CSV\Room805\REP-01\Incoming
+
+Prepare the Gateway-side directory infrastructure and permissions model.
+
+Create a dedicated SMB share if consistent with approved TBMC network policy and existing authorization.
+
+Restrict each equipment identity to its appropriate incoming directory.
+
+Do not expose unrestricted system directories or grant anonymous access.
+
+## 8.2 Ignition-pull acquisition
+
+Support monitoring an authorized shared directory located on the equipment workstation.
+
+Example future source:
+
+\\EquipmentWorkstation\ExportedResults
+
+The source directory shall be configurable.
+
+Preserve vendor-generated original files.
+
+Do not delete, move or modify source files residing on equipment workstations.
+
+Copy stable source files into Ignition-controlled staging for processing.
+
+## 8.3 Configuration requirements
+
+Support:
+
+- Local directory paths.
+- UNC paths.
+- Independent equipment source directories.
+- File naming patterns.
+- Supported extensions.
+- Configurable polling interval.
+- Completed-file and append-based acquisition modes.
+- Environment-specific configurations.
+- Independent equipment acquisition enable/disable settings.
+
+Do not hardcode physical equipment IP addresses or final export paths into the core ingestion engine.
+
+# 9. Windows service account and file permissions
+
+Identify the actual Windows account under which Ignition runs.
+
+Verify directory access from the Gateway runtime, not merely from the interactive engineering account.
+
+Verify:
+
+- Directory enumeration.
+- Source file reads.
+- Staging directory writes.
+- Archive writes.
+- Rejected-file handling.
+- Logging.
+- Required network share access.
+
+Use UNC paths rather than mapped drive letters.
+
+Do not embed Windows credentials in project scripts, tag values, configuration files committed to Git or evidence packages.
+
+Prepare the minimum required share and filesystem permissions for subsequent TBMC equipment-side configuration.
+
+# 10. Native CSV Historian verification
+
+If installed and available, configure an isolated native CSV Historian using synthetic data.
+
+Verify:
+
+1. Provider creation.
+2. CSV file configuration.
+3. Supported timestamp format.
+4. Historical tag browsing.
+5. Historical queries.
+6. Perspective trend rendering.
+7. Behavior when the CSV is modified or replaced.
+8. Refresh or reload requirements.
+9. Read-only limitations.
+
+Determine whether this provider has a useful supporting role in the permanent interface.
+
+Do not create a separate permanent CSV Historian per physical device unless technically justified.
+
+The preferred permanent historical destination remains the existing Kymera/InfluxDB historian.
+
+# 11. Shared CSV acquisition engine
+
+Implement a reusable Ignition project scripting library.
+
+Proposed structure:
+
+project.csvInterface
+
+- discoverFiles()
+- validateFile()
+- stageFile()
+- parseFile()
+- normalizeMeasurements()
+- resolveTagMappings()
+- storeHistoricalValues()
+- updateEquipmentTags()
+- associateBatchContext()
+- reconcileImportJournal()
+- archiveFile()
+- processIncoming()
+
+Adapt the names and project organization to existing conventions.
+
+Use a Gateway Timer Script or equivalent supported native Gateway scheduling functionality.
+
+Initial polling interval: 10 seconds.
+
+Use fixed-delay scheduling and dedicated execution where appropriate.
+
+Prevent overlapping processing cycles.
+
+## 11.1 File detection
+
+Support:
+
+- New files.
+- Modified files.
+- Renamed files.
+- Repeated exports.
+- Completed-run files.
+- Append-based files.
+- Multiple equipment directories.
+
+Detect file readiness using applicable combinations of:
+
+- File size.
+- Last modification time.
+- Stability across polling cycles.
+- File access status.
+- Temporary filename conventions.
+- Required headers.
+- Valid CSV record completion.
+
+A stable file shall be copied into controlled staging before processing.
+
+Do not import partially written records.
+
+## 11.2 Fault handling
+
+Handle:
+
+- Missing directories.
+- Network interruptions.
+- Access denied.
+- Locked files.
+- Invalid encoding.
+- Missing headers.
+- Invalid timestamps.
+- Malformed rows.
+- Unexpected columns.
+- Historian failures.
+- Database failures.
+- Gateway restarts.
+- Interrupted processing.
+
+One equipment directory failure shall not stop acquisition for other equipment.
+
+Use bounded retries, clear diagnostics and persistent recovery state.
+
+# 12. Configurable CSV parsing and normalization
+
+Support common equipment export formats.
+
+Include:
+
+- Comma delimiters.
+- Semicolon delimiters.
+- Tab delimiters.
+- Configurable encodings.
+- Configurable header rows.
+- Metadata preceding measurement tables.
+- Wide-format measurements.
+- Long-format measurements.
+- Separate date/time columns.
+- Complete timestamp columns.
+- Elapsed-time columns.
+- Sample identifiers.
+- Method identifiers.
+- Run identifiers.
+- Numeric and string values.
+- Engineering units.
+- Quality indicators.
+- Configured scaling.
+- Missing measurement handling.
+
+Use the original measurement timestamp.
+
+Where a file contains elapsed time, calculate timestamps using the verified run start time.
+
+Do not substitute file import time for unavailable acquisition timestamps without explicitly identifying the resulting timestamp quality and obtaining an approved policy.
+
+Use Asia/Taipei only where the source is confirmed to use Taiwan local time.
+
+Support configurable vendor mapping definitions without changing the core parser.
+
+Example normalized measurement fields:
+
+- EquipmentKey
+- SourceFile
+- SourceRecordID
+- SourceParameter
+- DestinationTagPath
+- AcquisitionTimestamp
+- ImportTimestamp
+- Value
+- EngineeringUnit
+- Quality
+- SampleID
+- MethodRunID
+- RuntimeBatchUID
+
+Actual field names may follow existing application conventions.
+
+# 13. Equipment measurement mappings
+
+Inspect existing equipment tags and approved KeyCPP requirements before assigning final measurement paths.
+
+Do not invent actual vendor CSV headers.
+
+Use clearly identified synthetic mapping profiles during development.
+
+## 13.1 REBEL
+
+Candidate measurements:
+
+- Glutamine.
+- Glutamate.
+- Alanine.
+- Lysine.
+- Additional supported amino acids.
+- Vitamins.
+- Biogenic amines.
+- Sample identifier.
+- Replicate identifier.
+- Concentration.
+- Measurement units.
+- Result quality.
+
+Treat REBEL outputs as discrete analytical samples.
+
+Do not repeatedly historize the last analytical result as though it were a continuous live measurement.
+
+## 13.2 KNAUER NanoScaler
+
+Candidate measurements:
+
+- Lipid pump flow.
+- API pump flow.
+- Quench pump flow.
+- Pump pressures.
+- Total flow rate.
+- Flow rate ratio.
+- Delivered volume.
+- Method identifier.
+- Run status.
+- Elapsed time.
+
+Support completed-run historical reconstruction.
+
+Retain CSV capability even if OPC UA is subsequently established.
+
+## 13.3 Tornado Raman
+
+Candidate measurements:
+
+- Glucose prediction.
+- Lactate prediction.
+- Glutamine prediction.
+- Glutamate prediction.
+- Other approved chemometric predictions.
+- Acquisition status.
+- Prediction quality.
+- Model identifier.
+
+Do not treat raw spectral channels as calculated process concentrations.
+
+Support periodic append-based prediction exports.
+
+OPC UA remains the preferred actual equipment integration method.
+
+## 13.4 Nova FLEX2
+
+Candidate measurements:
+
+- Glucose.
+- Lactate.
+- Glutamine.
+- Glutamate.
+- pH.
+- Dissolved gases.
+- Osmolality.
+- Viable cell density.
+- Cell viability.
+- Sample identifier.
+- Result timestamp.
+
+Provide a configurable CSV fallback profile.
+
+Native OPC UA remains the preferred actual equipment integration method.
+
+## 13.5 Repligen KrosFlo KR2i TFF
+
+Include all four systems.
+
+Candidate measurements:
+
+- Feed pressure.
+- Retentate pressure.
+- Permeate pressure.
+- Transmembrane pressure.
+- Differential pressure.
+- Feed flow.
+- Permeate flow.
+- Pump speed.
+- Permeate weight.
+- Retentate weight.
+- Permeate volume.
+- Retentate volume.
+- Elapsed time.
+- Method run identifier.
+- Run status.
+
+Verify available channels and engineering units against existing UDTs and vendor documentation.
+
+Do not fabricate unavailable measurements.
+
+Where calculated values are needed, use only approved calculations and available source measurements.
+
+For example, transmembrane pressure may be calculated from feed, retentate and permeate pressure when consistent with the approved equipment measurement definition.
+
+All four TFF systems shall use the same configurable acquisition engine.
+
+Do not create independent scripts for each TFF system.
+
+# 14. Historical data integration
+
+Use the existing Kymera InfluxDB History Provider architecture.
+
+Evaluate the installed-version-supported historical write APIs, including:
+
+system.historian.storeDataPoints()
+
+Verify the actual installed Ignition 8.3.4 function signature and Kymera compatibility.
+
+Do not assume API functionality introduced in later releases is available.
+
+Use the existing approved commissioning historian provider and destination for synthetic write testing.
+
+Review and reuse Commission 06H.2 test historian infrastructure where available.
+
+Do not redirect the operational production historian.
+
+Do not write synthetic equipment measurements into actual equipment history.
+
+## 14.1 Required verification
+
+Demonstrate:
+
+- Historical path configuration.
+- Provider selection.
+- Original timestamp preservation.
+- Numeric measurement storage.
+- Quality handling.
+- Backdated measurements.
+- Multiple historical records per file.
+- Independent historical readback.
+- Perspective trend rendering.
+- Existing report query compatibility.
+
+Verify actual stored values using both Ignition and an independent InfluxDB readback where authorized.
+
+Do not count an API call without an exception as sufficient proof of successful storage.
+
+## 14.2 Compatibility resolution
+
+If Kymera does not support the initial scripted write method:
+
+- Inspect installed provider capabilities.
+- Review official Ignition documentation.
+- Review available Kymera documentation.
+- Investigate supported historical ingestion methods.
+- Evaluate alternative supported adapters.
+- Verify actual results.
+
+Do not silently replace Kymera or establish an unrelated permanent historian architecture.
+
+Continue parser, directory, diagnostics, journaling and other unblocked development if historical ingestion encounters a genuine provider limitation.
+
+Report historical ingestion as incomplete unless verified.
+
+## 14.3 Duplicate prevention
+
+Prevent the same measurement from being historized through both:
+
+- Scripted timestamped writes.
+- Ordinary memory-tag historical sampling.
+
+Current-value tags shall not generate duplicate historical records for already imported measurements.
+
+# 15. Persistent configuration and import journal
+
+Reuse existing suitable contextual database tables where available.
+
+Otherwise implement the minimum necessary database migration.
+
+Proposed structures:
+
+- csv_interface_config
+- csv_import_journal
+- Record-level import identity or checkpoint storage where required.
+
+Use idempotent migration scripts.
+
+Preserve existing MariaDB application records.
+
+## 15.1 Configuration
+
+Support:
+
+- Equipment identity.
+- Source directory.
+- Acquisition enabled.
+- File pattern.
+- Parser profile.
+- Mapping version.
+- Timestamp definition.
+- Source timezone.
+- Historian destination.
+- Acquisition mode.
+- Polling interval.
+- Retry configuration.
+
+Use existing configuration structures where equivalent functionality exists.
+
+## 15.2 Import journal
+
+Record:
+
+- Room-qualified equipment key.
+- Original source path.
+- Filename.
+- File size.
+- Modification timestamp.
+- Content hash.
+- Parser configuration version.
+- Processing state.
+- Import start and completion time.
+- Number of accepted records.
+- Number of rejected records.
+- Number of historical measurements.
+- Measurement timestamp range.
+- Sample identifier.
+- Method run identifier.
+- Runtime batch UID where applicable.
+- Retry count.
+- Error details.
+- Archive location.
+
+Support persistent processing states equivalent to:
+
+DISCOVERED  
+STAGED  
+VALIDATED  
+IMPORTING  
+VERIFIED  
+ARCHIVED
+
+Also support RETRY and REJECTED.
+
+## 15.3 Recovery behavior
+
+Implement deterministic record-level identities.
+
+Protect against:
+
+- Repeated imports of the same file.
+- Identical file contents under a different filename.
+- Append-based files containing previously accepted records.
+- Interrupted historical writes.
+- Restart during import.
+- Restart after history storage but before journal completion.
+- Multiple equipment instances with identical filenames.
+
+Do not assume a MariaDB transaction makes an InfluxDB operation transactional.
+
+Use verified readback, supported idempotent writes or persistent checkpoints to reconcile interrupted imports.
+
+If a changed source record represents a genuine correction, identify it explicitly and use an approved correction policy.
+
+Do not silently overwrite historical records.
+
+# 16. Equipment tag and UDT integration
+
+Inspect the existing equipment structure.
+
+Extend current UDTs and tag resources where appropriate.
+
+Do not create a parallel equipment hierarchy.
+
+Provide diagnostic functionality equivalent to:
+
+| Diagnostic | Purpose |
+|---|---|
+| SourceType | CSV or applicable acquisition type |
+| InterfaceEnabled | Acquisition enable state |
+| IncomingPath | Configured source directory |
+| InterfaceStatus | Ready, Processing, Error or Disabled |
+| LastFileReceived | Most recently detected file |
+| LastImportTime | Most recent successful import |
+| LastSampleTime | Original latest measurement timestamp |
+| FilesProcessed | Successful file count |
+| FilesRejected | Rejected file count |
+| RowsImported | Accepted record count |
+| LastError | Diagnostic error information |
+| DataAge | Age of latest measurement |
+| DataAvailable | Valid measurement availability |
+
+Reuse existing process tags and KeyCPP references.
+
+Update latest equipment values only after successful validation and historical ingestion, as applicable.
+
+Late-arriving historical files shall not overwrite more recent current values.
+
+Differentiate:
+
+- Equipment interface availability.
+- Last successful import.
+- Latest actual measurement.
+- Measurement quality.
+- Data age.
+- Equipment operating state where provided.
+
+Do not indicate an instrument is running simply because a CSV file is received.
+
+# 17. Perspective application integration
+
+Reuse:
+
+- Existing Level 2 graphics.
+- Existing Level 3 detailed equipment displays.
+- Existing equipment Tag Browser.
+- Historical trends.
+- Batch reports.
+- Existing application navigation.
+
+Verify that CSV-sourced equipment can display:
+
+- Current imported measurements.
+- Engineering units.
+- Source type.
+- Measurement timestamp.
+- Data age.
+- Data quality.
+- Interface status.
+- Historical trends.
+
+Preserve existing no-data behavior.
+
+Equipment awaiting actual field connectivity shall remain correctly represented as unavailable or not yet configured.
+
+Provide a minimal CSV interface diagnostics view only if equivalent functionality does not already exist.
+
+Diagnostic configuration and manual retry functions shall follow the existing security model.
+
+Do not redesign the main application.
+
+# 18. Batch and reporting integration
+
+Review the current batch lifecycle, equipment claims, contextual storage and reporting implementation.
+
+Associate imported measurements with the appropriate batch only when supported by reliable source identifiers or approved timestamp-based association rules.
+
+Do not automatically associate delayed analytical results with whichever batch is active at the time of import.
+
+Retain unassociated measurements for authorized reconciliation.
+
+Preserve:
+
+- Runtime batch UIDs.
+- Original Load audit associations.
+- Terminal journal records.
+- Previous report records.
+- Existing batch state transitions.
+
+Verify CSV-derived historical measurements can be accessed by the relevant existing report components.
+
+Do not rewrite closed batch records silently.
+
+Any post-completion report regeneration or late analytical data handling shall be explicit and consistent with the approved reporting workflow.
+
+# 19. Synthetic equipment export fixtures
+
+Create synthetic CSV test fixtures for all eight equipment instances.
+
+Use isolated test directories, synthetic identifiers, test tags and approved commissioning history destinations.
+
+Do not contaminate actual equipment history or batch records.
+
+## 19.1 REBEL fixture
+
+Generate discrete sample results containing:
+
+- Sample ID.
+- Acquisition timestamp.
+- Analyte name.
+- Concentration.
+- Units.
+- Replicate information.
+- Result quality.
+
+## 19.2 NanoScaler fixture
+
+Generate a completed method run containing:
+
+- Method run ID.
+- Run start time.
+- Elapsed time.
+- Pump flow rates.
+- Pump pressures.
+- Total flow.
+
+## 19.3 Tornado fixture
+
+Generate an append-based prediction file containing:
+
+- Measurement timestamp.
+- Glucose prediction.
+- Lactate prediction.
+- Prediction quality.
+
+## 19.4 FLEX2 fixture
+
+Generate discrete sample results containing:
+
+- Sample identifier.
+- Acquisition timestamp.
+- Glucose.
+- Lactate.
+- pH.
+- Cell density.
+- Measurement quality.
+
+## 19.5 Repligen TFF fixtures
+
+Generate independent completed-run files for all four TFF systems.
+
+Include:
+
+- Room-qualified equipment identity.
+- Method or run identifier.
+- Run start timestamp.
+- Elapsed time.
+- Feed pressure.
+- Retentate pressure.
+- Permeate pressure.
+- Transmembrane pressure.
+- Flow.
+- Pump speed.
+
+Generate overlapping files and identical filenames for different equipment instances.
+
+Verify that Room 805 REP-01 and Room 815 REP-01 remain completely independent.
+
+All fixtures shall be clearly identified as synthetic, not verified vendor export formats.
+
+# 20. Automated functional verification
+
+Execute actual functional tests against the deployed interface.
+
+Capture screenshots, logs, import journal records, query results and machine-readable test outcomes.
+
+| Test | Acceptance requirement |
+|---|---|
+| CSV-01 | Installed module inventory completed |
+| CSV-02 | Existing CSV functionality reconciled |
+| CSV-03 | Native CSV Historian evaluated |
+| CSV-04 | New file automatically detected |
+| CSV-05 | Modified file automatically detected |
+| CSV-06 | Incomplete file held until stable |
+| CSV-07 | Duplicate file not reimported |
+| CSV-08 | Renamed duplicate not reimported |
+| CSV-09 | Appended file imports only new records |
+| CSV-10 | Malformed file rejected |
+| CSV-11 | Multiple equipment folders operate independently |
+| CSV-12 | Original acquisition timestamps preserved |
+| CSV-13 | Backdated history successfully stored |
+| CSV-14 | Independent InfluxDB readback verified |
+| CSV-15 | Ignition historical query verified |
+| CSV-16 | Perspective trends verified |
+| CSV-17 | Current equipment values updated |
+| CSV-18 | Invalid and missing measurements handled |
+| CSV-19 | Unavailable directory handled without global failure |
+| CSV-20 | Directory recovery verified |
+| CSV-21 | Interrupted import recovery verified |
+| CSV-22 | Gateway startup recovery verified |
+| CSV-23 | No duplicate history following recovery |
+| CSV-24 | Correct batch association |
+| CSV-25 | Unassociated results retained |
+| CSV-26 | Late data does not overwrite newer current values |
+| CSV-27 | Source files remain unchanged |
+| CSV-28 | Configurable directory changes require no core script changes |
+| CSV-29 | REBEL synthetic sample import |
+| CSV-30 | NanoScaler completed-run import |
+| CSV-31 | Tornado append-based import |
+| CSV-32 | FLEX2 fallback import |
+| CSV-33 | Room 805 REP-01 import |
+| CSV-34 | Room 805 REP-02 import |
+| CSV-35 | Room 805 REP-03 import |
+| CSV-36 | Room 815 REP-01 import |
+| CSV-37 | Duplicate REP-01 identities remain isolated |
+| CSV-38 | Simultaneous TFF imports remain independent |
+| CSV-39 | Existing batch lifecycle regression |
+| CSV-40 | Terminal journal integrity |
+| CSV-41 | Existing reporting regression |
+| CSV-42 | Existing OPC UA functionality preserved |
+| CSV-43 | Existing security authorization preserved |
+| CSV-44 | Existing historian configuration preserved |
+| CSV-45 | Synthetic data isolated from actual equipment records |
+| CSV-46 | Final field source configuration remains disabled until ready |
+
+Perform actual Gateway restart testing only during an appropriate maintenance window.
+
+If a restart cannot be safely performed, complete all other tests and document the remaining restart acceptance requirement.
+
+Do not mark unexecuted tests as passed.
+
+# 21. Equipment vendor interface research
+
+Prepare equipment-specific field configuration instructions.
+
+Use official manufacturer documentation wherever available.
+
+## 21.1 REBEL
+
+Investigate:
+
+- System Settings → Network.
+- System Settings → Storage/Export.
+- Automatic result export.
+- Network storage configuration.
+- CSV replicate and batch summary formats.
+- Sample identifiers and custom metadata.
+- Offline export queue behavior.
+- Vendor-supported remote access.
+
+Use the documented outbound network export architecture.
+
+Do not assume an inbound SMB listener is required.
+
+## 21.2 Tornado Raman
+
+Retain the established findings:
+
+- SpectralSoft operating software.
+- Communications Options dialog.
+- OPC UA.
+- Modbus TCP.
+- MQTT.
+- Process Pulse TCP.
+- File saving and streaming.
+
+Availability remains dependent on installed software and licensing.
+
+When VNC access becomes available, Acropolis will investigate native OPC UA activation.
+
+Prepare CSV fallback instructions without changing physical equipment.
+
+## 21.3 KNAUER NanoScaler
+
+Investigate:
+
+- PurityChrom LNP.
+- PurityChrom 6.
+- Mobile Control LNP.
+- OPC UA compatibility.
+- Automatic CSV export.
+- Configured result storage locations.
+- Network storage support.
+- Remote file access options.
+
+For older PurityChrom versions, investigate the documented CSVFile configuration parameter where applicable.
+
+Do not assume every installed version supports the same functionality.
+
+## 21.4 Nova FLEX2
+
+Retain the documented OPC UA communication configuration:
+
+TCP 59888
+
+Potential endpoints:
+
+opc.tcp://172.16.81.21:59888/NovaBiomedical
+
+opc.tcp://172.16.81.21:59888/OpcExpert
+
+OPC Server license and Bridge Computer connectivity require field verification.
+
+Prepare CSV fallback configuration capability.
+
+## 21.5 Repligen KrosFlo KR2i
+
+Research the exact applicable operating software and documentation for all four TFF systems.
+
+Determine:
+
+- Vendor operating and data acquisition software.
+- Supported CSV export formats.
+- Automatic export functionality.
+- Configurable export destinations.
+- Default result directories.
+- Process measurement channels.
+- Sample and method identifiers.
+- Timestamp and elapsed-time formats.
+- Required workstation connections.
+- Network file access requirements.
+
+These four equipment instances shall remain CSV-only within this commission.
+
+Do not divert development into alternative TFF OPC or direct controller protocols.
+
+If automatic export is not supported by a particular installed version, document the supported file-generation workflow and continue the Ignition-side infrastructure.
+
+# 22. Field equipment connection worksheets
+
+Create one worksheet per equipment instance.
+
+Include:
+
+- Equipment name.
+- Room.
+- Equipment ID.
+- Documented IP.
+- Confirmed or pending hostname.
+- Vendor software.
+- Installed software version when known.
+- Vendor manual reference.
+- Preferred acquisition method.
+- Automatic export configuration.
+- Push or pull configuration.
+- Final source directory placeholder.
+- Required share permissions.
+- Gateway service account requirements.
+- Representative vendor CSV requirement.
+- Actual column mapping requirement.
+- Acquisition enable state.
+- End-to-end verification procedure.
+
+Acropolis owns technical discovery, vendor software configuration, Ignition integration and measurement mapping.
+
+TBMC personnel shall only be asked to facilitate the access or physical configuration that cannot be performed remotely.
+
+Typical TBMC assistance includes:
+
+- Powering on equipment.
+- Connecting equipment to the network.
+- Enabling approved remote access.
+- Facilitating local login.
+- Enabling automatic export where local interaction is required.
+- Approving the required network folder permissions.
+
+Do not shift general software engineering investigation to TBMC.
+
+# 23. Final integration readiness
+
+The final deployed interface shall allow an authorized engineer to:
+
+1. Select an equipment instance.
+2. Configure its source directory.
+3. Select or create its vendor CSV mapping profile.
+4. Verify source folder access.
+5. Place a representative file in the folder.
+6. Enable acquisition.
+7. Observe successful file ingestion.
+8. Verify current equipment values.
+9. Verify original timestamped history.
+10. Confirm correct batch association where applicable.
+
+The engineer shall not need to modify the core ingestion engine for each new equipment instance.
+
+Physical vendor-side automatic exports and actual field mapping remain pending until equipment access is established.
+
+# 24. Documentation updates
+
+Prepare controlled draft updates for:
+
+- Digital Design Specification.
+- Equipment communication architecture.
+- CSV acquisition architecture.
+- Equipment source-type register.
+- Network Architecture Rev D working changes.
+- Equipment Tag Browser source descriptions.
+- Historian ingestion behavior.
+- Data quality and stale-data behavior.
+- Batch association behavior.
+- CSV interface diagnostics.
+- Access permissions.
+- Automated SAT test requirements.
+
+Do not falsely represent simulated vendor mappings as final as-built configurations.
+
+Identify field-verification placeholders clearly.
+
+# 25. DEV synchronization preparation
+
+Do not synchronize TBMC-DEV during this commission.
+
+Retain a complete change manifest covering:
+
+- Project resources.
+- Gateway scripts.
+- Tag resources.
+- UDT changes.
+- Database migrations.
+- Module dependencies.
+- Directory infrastructure.
+- Security resources.
+- Mapping profiles.
+- Environment-specific configuration.
+
+Prepare a targeted synchronization package for the final PROD-to-DEV reconciliation.
+
+The eventual DEV synchronization shall preserve:
+
+- Network isolation.
+- Simulated OPC interfaces.
+- Local DEV MariaDB.
+- Local DEV InfluxDB.
+- Independent DEV credentials.
+- Independent simulated CSV directories.
+- Disabled physical equipment acquisition.
+
+Do not transfer operational production connections or sensitive production credentials into DEV.
+
+# 26. Required deliverables
+
+Create a consolidated Commission 13.2 Rev 03 evidence package under the existing TBMC-Deploy artifacts directory.
+
+Include:
+
+- 00-Execution-Summary.md
+- 01-Existing-CSV-Functionality-Audit.md
+- 02-Module-and-License-Inventory.csv
+- 03-Rollback-Baseline.md
+- 04-CSV-Interface-Architecture.md
+- 05-Equipment-Interface-Register.csv
+- 06-Directory-and-Permissions.md
+- 07-CSV-Parser-and-Mapping-Specification.md
+- 08-Historian-Integration-Verification.md
+- 09-Import-Journal-and-Recovery.md
+- 10-Equipment-Tag-and-UDT-Integration.md
+- 11-Perspective-Integration.md
+- 12-Batch-and-Reporting-Verification.md
+- 13-Automated-Test-Results.csv
+- 14-Vendor-Interface-Research.md
+- 15-Equipment-Connection-Worksheets.md
+- 16-Client-Actions-Required.md
+- 17-Remaining-Engineering-Actions.md
+- 18-Resource-Change-Manifest.csv
+- 19-DEV-Synchronization-Handoff.md
+- 20-Rollback-Instructions.md
+- 21-DS-and-SAT-Updates.md
+
+Include supporting directories:
+
+- simulation/
+- configuration/
+- deployment/
+- evidence/
+- documentation/
+
+Generate a consolidated review ZIP named:
+
+TBMC-COM13.2-Rev03-Universal-CSV-Interface-Review.zip
+
+Exclude credentials, private keys, sensitive operational records and unrestricted database backups from the review ZIP and Git repository.
+
+# 27. Acceptance criteria
+
+Commission 13.2 development acceptance requires:
+
+- Existing CSV functionality audited.
+- Required module availability established.
+- Actual implementation deployed on TP-IGN01.
+- Operational directory infrastructure.
+- Configurable source paths.
+- Reusable acquisition engine.
+- Automatic detection of new and modified CSV files.
+- File readiness validation.
+- Configurable parsing and mapping.
+- Persistent duplicate prevention.
+- Verified timestamped historical ingestion.
+- Independent historical readback.
+- Current equipment display integration.
+- Historical trend verification.
+- Recovery and fault handling.
+- Support for all eight equipment configurations.
+- Independent operation of all four TFF systems.
+- Existing OPC UA functionality preserved.
+- Existing historian records preserved.
+- Batch lifecycle and reporting functionality preserved.
+- Security behavior preserved.
+- Field connection worksheets completed.
+- Actual equipment connectivity clearly separated from simulated acceptance.
+- Final PROD-to-DEV synchronization manifest prepared.
+
+Development acceptance does not require actual physical equipment exports to be available.
+
+Field acceptance requires representative vendor-generated files and end-to-end verification after actual equipment connectivity is established.
+
+Do not describe development acceptance as completed physical equipment integration or formal SAT acceptance.
+
+# 28. Reference documentation
+
+Ignition official documentation:
+
+https://docs.inductiveautomation.com/docs/8.3/
+
+Ignition historical write API:
+
+https://docs.inductiveautomation.com/docs/8.3/appendix/scripting-functions/system-historian/system-historian-storeDataPoints
+
+Official module downloads:
+
+https://inductiveautomation.com/downloads/
+
+Kymera InfluxDB History Provider:
+
+https://inductiveautomation.com/moduleshowcase/module/kymera-systems-inc-influxdb-history-provider
+
+REBEL User Guide:
+
+https://www.repligen.com/Products/analytics/REBEL%20XT/Resources/DOC0491-REBEL-User-Guide.pdf
+
+REBEL Networking Guide:
+
+https://www.repligen.com/Products/analytics/REBEL%20XT/Resources/PATsmart-REBEL-Standard-Networking-Guide_26NOV2025.pdf
+
+Nova FLEX2 OPC Server Manual:
+
+https://novabiomedicaldocs.com/wp-content/uploads/2024/10/LPN-60644-BioProfile-FLEX2-IFU-EN-Manual-OPC.pdf
+
+Tornado SpectralSoft:
+
+https://tornado-spectral.com/products/spectralsoft-software/
+
+Tornado communications configuration reference:
+
+https://tornado-spectral.com/wp-content/uploads/2022/10/Tornado-Raman-Integrated-Solution-with-Sartorius-Biopat-and-Ambr-Brochure.pdf
+
+KNAUER software:
+
+https://www.knauer.net/software-puritychrom
+
+KNAUER software documentation:
+
+https://www.knauer.net/library/software
+
+Repligen manufacturer documentation:
+
+https://www.repligen.com/
+
+Locate the applicable KrosFlo KR2i operating software and data acquisition documentation during execution.
+
+# 29. Final execution directive
+
+Execute Commission 13.2 Rev 03 now on TP-IGN01.
+
+Do not return an implementation plan in place of execution.
+
+Do not stop at module discovery.
+
+Do not stop at repository inspection.
+
+Do not stop after creating scripts.
+
+Do not stop after identifying routine software errors.
+
+Do not stop because physical equipment is inaccessible.
+
+Do not stop because representative vendor CSV files are unavailable.
+
+Do not stop because one optional capability is unavailable.
+
+Implement, deploy, test, troubleshoot and remediate the complete universal CSV interface.
+
+Continue through every authorized and unblocked activity.
+
+Where a genuine barrier affects one workstream, isolate that workstream and complete the remaining work.
+
+Return the consolidated evidence package only after completing the maximum achievable implementation and functional verification.
+
+The required outcome is a working Ignition CSV acquisition system directly on TP-IGN01, supporting the analytical equipment and all four Repligen TFF systems, ready for actual vendor export folder connections and final field mapping.
