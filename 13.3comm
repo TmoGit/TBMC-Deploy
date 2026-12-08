@@ -1,0 +1,517 @@
+# Commission 13.2 Rev 04 — Deterministic Implementation and Recovery Directive
+
+Resume the existing Commission 13.2 Rev 03 on TP-IGN01. This directive defines the remaining execution sequence and supersedes any conflicting execution instructions.
+
+Do not restart the commission. Do not repeat completed filesystem tests. Do not return another assessment instead of executing the following steps.
+
+## Step 1 — Preserve completed work
+
+Retain:
+
+- Existing verified TP-IGN01 Gateway backup.
+- Eight room-qualified equipment directories.
+- Existing file snapshot implementation.
+- Eight disabled field-source configurations.
+- Existing successful filesystem test evidence.
+
+Create a persistent execution checkpoint file named `COM13.2-Execution-State.json`.
+
+For each subsequent step, record:
+
+- Step number.
+- Execution status.
+- Actual result.
+- Evidence location.
+- Next step.
+
+Update the checkpoint after each step and immediately continue execution.
+
+Allowed statuses: PASS, FAIL, BLOCKED, NOT_STARTED.
+
+Do not treat locating a script or preparing a command as execution.
+
+## Step 2 — Execute the existing Ignition database connection
+
+You have already identified the existing database connection named `IgnitionDB`.
+
+Stop attempting to authenticate directly to MariaDB using the failed standalone credential.
+
+Use the working Ignition JDBC connection.
+
+Open the existing authorized Ignition Designer session or use the established Gateway-scope execution procedure from Commission 06Q.
+
+Execute the following actual Ignition Jython commands:
+
+```python
+db = "IgnitionDB"
+
+result = system.db.runPrepQuery(
+    "SELECT 1 AS connection_test, DATABASE() AS schema_name",
+    [],
+    db
+)
+
+for row in result:
+    print row
+```
+
+Expected result:
+
+- connection_test = 1
+- schema_name = ignition_config
+
+If successful, immediately execute:
+
+```python
+tables = system.db.runPrepQuery(
+    "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES "
+    "WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME",
+    [],
+    db
+)
+
+for row in tables:
+    print row[0]
+```
+
+Save the actual output.
+
+If Designer-scope execution fails because of client permissions, execute the same fixed read-only commands in Gateway scope using the previously established authorized project deployment mechanism.
+
+Do not disable client permission restrictions.
+
+Do not create an unrestricted remote script execution endpoint.
+
+Do not reset database passwords or modify the working JDBC connection.
+
+## Step 3 — Execute the previously located active batch claim query
+
+You have already located the Commission 06Q read-only claim query.
+
+Execute that exact query using `IgnitionDB`.
+
+Do not merely report that the query was found.
+
+Before querying, inspect the current table structure:
+
+```python
+columns = system.db.runPrepQuery(
+    "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
+    "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? "
+    "ORDER BY ORDINAL_POSITION",
+    ["batch_equipment_claims"],
+    "IgnitionDB"
+)
+
+for row in columns:
+    print row
+```
+
+Use the previously verified Commission 06Q query to establish actual active batch activity.
+
+Decision:
+
+- If no active claims exist, proceed with authorized targeted deployment.
+- If active claims exist, preserve them and continue isolated CSV implementation.
+- If claim activity cannot be verified, do not modify shared lifecycle resources. Continue independent CSV development and isolated testing.
+
+Active claims are not a blocker to creating isolated CSV resources that do not interact with those claims.
+
+## Step 4 — Verify module availability
+
+Open the installed Gateway module inventory.
+
+Record:
+
+- Ignition version.
+- Historian Core Module status.
+- Kymera module status and version.
+- Current historian providers.
+- Native CSV Historian availability.
+
+Inspect the Gateway historian creation interface.
+
+If CSV Historian is available, record PASS and proceed.
+
+If unavailable, determine whether it is genuinely necessary.
+
+The CSV acquisition engine does not require the read-only CSV Historian to monitor and parse files.
+
+Do not stop this commission because the native CSV Historian is unavailable.
+
+Do not install unnecessary modules.
+
+## Step 5 — Create the persistent import journal
+
+Inspect existing tables and migrations for equivalent CSV configuration and journal resources.
+
+If equivalent tables exist, reuse them.
+
+Otherwise create additive, idempotent migration scripts for:
+
+- csv_interface_config
+- csv_import_journal
+- csv_import_record
+
+The record table shall provide persistent measurement-level duplicate protection.
+
+Execute the reviewed migration through the existing Ignition database connection:
+
+```python
+system.db.runUpdateQuery(
+    migrationStatement,
+    "IgnitionDB"
+)
+```
+
+Execute individual SQL statements rather than submitting an entire multi-statement script as one query.
+
+Use CREATE TABLE IF NOT EXISTS for new tables.
+
+Do not alter existing batch or audit records.
+
+After execution, query INFORMATION_SCHEMA to verify actual table creation and required columns.
+
+If CREATE privileges are denied:
+
+1. Record the exact database error.
+2. Inspect existing approved migration access methods.
+3. Use an authorized existing migration account if available.
+4. If still blocked, complete and retain the executable migration.
+5. Continue parser, timer, historian, tag and graphics implementation using isolated test fixtures.
+
+Do not stop the commission because additive schema migration requires additional permissions.
+
+## Step 6 — Implement the actual CSV parser
+
+Extend the existing snapshot implementation.
+
+Create a shared Ignition project scripting library for CSV ingestion.
+
+Use Ignition-compatible Jython syntax. Do not use Python 3-only features or assume pip-installed packages are available.
+
+Implement functions in this sequence:
+
+1. Read configured equipment directory.
+2. Identify eligible CSV files.
+3. Verify stable file size and modification time.
+4. Create immutable staged snapshot.
+5. Calculate file hash.
+6. Parse CSV headers and rows.
+7. Apply configured column mappings.
+8. Convert acquisition timestamps.
+9. Validate values and engineering units.
+10. Generate deterministic measurement identities.
+11. Check persistent import records.
+12. Write historical measurements.
+13. Verify historical readback.
+14. Update latest-value tags.
+15. Complete import journal.
+16. Archive the staged snapshot.
+
+Use the existing eight room-qualified equipment configurations.
+
+Use one ingestion engine for all eight equipment instances.
+
+Do not hardcode the final vendor CSV headers.
+
+Generate synthetic mapping profiles for REBEL, FLEX2, NanoScaler, Tornado and all four Repligen TFF systems.
+
+Execute parser tests before deploying the Gateway Timer Script.
+
+Do not stop after creating the script files.
+
+## Step 7 — Verify historian writes before completing the acquisition engine
+
+Locate the existing Commission 06H.2 isolated commissioning historian provider.
+
+Verify its actual provider name and destination bucket.
+
+Do not use production equipment paths or the operational production historian bucket for synthetic testing.
+
+Create a dedicated synthetic historical path under the commissioning namespace.
+
+On Ignition 8.3.4, use the individual-list form of the historian write API.
+
+Example:
+
+```python
+paths = [verifiedTestHistoryPath] * 3
+
+values = [10.25, 20.50, 30.75]
+
+now = system.date.now()
+
+timestamps = [
+    system.date.addMinutes(now, -3),
+    system.date.addMinutes(now, -2),
+    system.date.addMinutes(now, -1)
+]
+
+qualities = [192, 192, 192]
+
+results = system.historian.storeDataPoints(
+    paths,
+    values,
+    timestamps,
+    qualities
+)
+
+for result in results:
+    print result
+```
+
+Resolve `verifiedTestHistoryPath` from the actual installed historian and previously verified test namespace before executing.
+
+Do not execute the literal placeholder.
+
+Do not use the dataPoint object API introduced in Ignition 8.3.5.
+
+After execution:
+
+1. Inspect every returned quality result.
+2. Query the same historical path through Ignition.
+3. Verify all three original timestamps.
+4. Verify all three values.
+5. Independently query InfluxDB where authorized.
+6. Capture actual evidence.
+
+If the initial path syntax fails, correct it using the installed historian configuration and official Ignition documentation.
+
+If Kymera rejects the operation, inspect its actual provider capabilities and evaluate supported alternatives.
+
+Do not redirect synthetic writes into production equipment history.
+
+Do not mark historian ingestion as passed unless the values are retrieved.
+
+Continue independent work if this specific integration remains blocked.
+
+## Step 8 — Replace the placeholder CSV timer
+
+You have already identified the existing disabled Gateway Timer Script named `Get_CSV_Data`.
+
+Export and preserve its original configuration.
+
+Inspect its existing implementation and dependencies.
+
+Replace the placeholder UDT path with the actual configurable ingestion engine.
+
+Use a thin timer wrapper that invokes the shared acquisition library.
+
+Configure:
+
+- Fixed delay.
+- Initial interval of 10,000 milliseconds.
+- Dedicated execution thread where supported.
+- No overlapping execution.
+- Per-equipment error handling.
+
+Enable the timer initially against synthetic directories only.
+
+All eight actual equipment source configurations shall remain disabled.
+
+Publish through the supported existing Ignition project deployment procedure.
+
+Do not stop after saving an unpublished project resource.
+
+Verify actual execution in Gateway script status and Gateway logs.
+
+## Step 9 — Execute the first complete file ingestion
+
+Create one synthetic REBEL CSV in the configured simulation incoming folder.
+
+The file shall contain:
+
+```csv
+SampleID,Timestamp,Glutamine,Glutamate
+SIM-REB-001,2026-12-08T08:00:00+08:00,4.2,1.8
+SIM-REB-002,2026-12-08T08:05:00+08:00,4.1,1.9
+```
+
+Configure the synthetic mapping explicitly.
+
+Allow the Gateway Timer Script to detect and process the file automatically.
+
+Verify:
+
+- File detection.
+- Stable snapshot creation.
+- Two accepted sample records.
+- Correct historical timestamps.
+- Four historical measurements.
+- Successful historical readback.
+- Latest values of 4.1 and 1.9.
+- Completed import journal.
+- Archived snapshot.
+
+Do not manually call the parser and claim that automatic Gateway ingestion has been verified.
+
+The actual Gateway timer must process the file.
+
+If processing fails, inspect the specific error, correct the implementation and rerun the test.
+
+## Step 10 — Execute duplicate and append tests
+
+Using the same synthetic REBEL configuration:
+
+1. Present the identical CSV again.
+2. Present an identical copy with a different filename.
+3. Append one additional sample.
+4. Present a malformed record.
+5. Present a file written in two stages.
+6. Temporarily make the synthetic source directory unavailable.
+7. Restore access.
+
+Expected results:
+
+- Existing measurements are not duplicated.
+- Renamed duplicates are not reimported.
+- Only the appended sample is imported.
+- Malformed records are rejected and documented.
+- Incomplete files are held until ready.
+- Directory errors do not stop the acquisition engine.
+- Processing resumes after source access is restored.
+
+Verify actual historian counts and journal records rather than relying exclusively on script messages.
+
+## Step 11 — Extend to all eight equipment configurations
+
+Execute synthetic ingestion for:
+
+- Room801/REB-01
+- Room801/FLE-01
+- Room801/RAM-01
+- Room805/IJM-01
+- Room805/REP-01
+- Room805/REP-02
+- Room805/REP-03
+- Room815/REP-01
+
+Use the same core acquisition engine.
+
+For the four TFF systems, generate completed-run process measurements with timestamps, pressure, flow and pump speed.
+
+For NanoScaler, verify elapsed-time conversion using the synthetic run start timestamp.
+
+For Tornado, verify append-based prediction ingestion.
+
+For FLEX2 and REBEL, verify discrete analytical sample acquisition.
+
+Verify that both REP-01 instances remain independent even when their filenames and sample timestamps are identical.
+
+## Step 12 — Integrate equipment tags and graphics
+
+Inspect the actual existing equipment hierarchy and approved KeyCPP mappings.
+
+Do not use the placeholder UDT path found in Get_CSV_Data.
+
+Resolve the real equipment tag paths.
+
+Implement source configuration and diagnostic functionality using existing project conventions.
+
+Verify:
+
+- SourceType.
+- InterfaceEnabled.
+- InterfaceStatus.
+- LastFileReceived.
+- LastImportTime.
+- LastSampleTime.
+- FilesProcessed.
+- FilesRejected.
+- LastError.
+- DataAvailable.
+
+Use isolated synthetic tags for write-capable verification.
+
+Integrate the existing equipment graphics with CSV-compatible source behavior.
+
+Do not populate actual equipment displays with synthetic measurements.
+
+Actual equipment with no connected CSV source shall continue displaying the appropriate no-data state.
+
+Capture Perspective screenshots proving synthetic current-value and historical trend functionality.
+
+## Step 13 — Verify reporting and recovery
+
+Execute the remaining applicable functional tests from Commission 13.2 Rev 03.
+
+Preserve all existing:
+
+- MFCS connections.
+- UNICORN connections.
+- Batch lifecycle functions.
+- Terminal journal behavior.
+- Runtime UIDs.
+- Historical audit associations.
+- PDF reports.
+- Security configurations.
+
+Test interrupted import recovery using controlled synthetic processing checkpoints.
+
+If a Gateway restart is required for final recovery verification, execute it only when an appropriate maintenance window exists.
+
+Lack of a restart window shall not block other implementation or tests.
+
+Record the restart test separately if it remains outstanding.
+
+## Step 14 — Establish field connection readiness
+
+Leave actual equipment acquisition disabled until final source configuration.
+
+Prepare the eight equipment connection records with:
+
+- Equipment identity.
+- Configurable source directory.
+- Push or pull acquisition.
+- Parser profile.
+- Mapping profile.
+- Historian destination.
+- Required folder permissions.
+- Pending representative vendor CSV.
+- Pending automatic export activation.
+
+The actual equipment export folder is not required to complete this development commission.
+
+## Step 15 — Closeout
+
+Do not return until every preceding step has either been executed or has a documented genuine barrier.
+
+Produce the consolidated Commission 13.2 review ZIP.
+
+Include:
+
+- Executed database connection evidence.
+- Schema migration evidence.
+- Actual deployed Gateway script resources.
+- Gateway timer execution evidence.
+- Actual historical write and readback evidence.
+- Persistent import journal evidence.
+- Eight equipment configuration records.
+- Functional test results.
+- Perspective screenshots.
+- Field connection worksheets.
+- Rollback instructions.
+- PROD-to-DEV synchronization manifest.
+
+## Mandatory continuation rules
+
+Finding a query is not executing a query.
+
+Creating a script is not deploying a script.
+
+Creating a directory is not demonstrating ingestion.
+
+Preparing a migration is not executing a migration.
+
+An API call without verified readback is not historian acceptance.
+
+Filesystem tests are not Gateway functional tests.
+
+When an ordinary implementation error occurs, inspect the error, correct it, rerun the affected step and continue.
+
+When a genuine barrier occurs, record it and proceed with every independent activity.
+
+Do not return another interim summary.
+
+Begin by executing Step 2 now.
