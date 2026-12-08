@@ -1,0 +1,2 @@
+
+foreach($n in @(17,40,113,114)){$ip="172.16.81.$n";Write-Host "`n=== $ip ===" -ForegroundColor Cyan;nbtstat -A $ip;foreach($p in @(135,139,4841,4842,60409)){$c=New-Object System.Net.Sockets.TcpClient;try{$a=$c.BeginConnect($ip,$p,$null,$null);if($a.AsyncWaitHandle.WaitOne(1500,$false)){$c.EndConnect($a);Write-Host "$ip TCP $p OPEN" -ForegroundColor Green}}catch{}finally{$c.Close()}}}
