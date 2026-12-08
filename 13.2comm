@@ -1,0 +1,29 @@
+Resume Commission 13.2 Rev 03 immediately. You are authorized to implement and execute the commission directly on TP-IGN01.
+
+The failed standalone MariaDB credential is not justification for stopping the entire commission.
+
+Inspect the existing Ignition JDBC database connection, which the operational TBMC application already uses. Verify its status and use the existing authorized Gateway database scripting interface to inspect the schema, query active batch claims and execute the required additive database migrations if permissions permit.
+
+Review the original migration scripts and previous commissions for established database access methods. Do not reset existing database credentials or modify working connection settings.
+
+Extend the existing disabled CSV Gateway Timer Script rather than duplicating it unnecessarily.
+
+Continue immediately with:
+
+- Installed module verification.
+- CSV acquisition engine implementation.
+- Configurable equipment mappings for all eight devices.
+- Directory monitoring and file readiness detection.
+- Historian integration and isolated historical write testing.
+- Equipment tag and graphics integration.
+- Persistent import journal and duplicate prevention.
+- Synthetic CSV generation and functional testing.
+- Regression testing and evidence collection.
+
+If database access remains unavailable, isolate the database-dependent deployment steps and continue developing and testing every independent component.
+
+Resolve routine implementation errors yourself. Do not return another interim assessment. Do not stop because physical equipment is unavailable.
+
+Complete all authorized and unblocked work before returning the consolidated execution report. Escalate only specific barriers that you have exhausted all authorized methods to resolve.
+
+Preserve existing MFCS, UNICORN, historian, security, batch and reporting functionality.
