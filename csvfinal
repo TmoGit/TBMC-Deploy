@@ -1,0 +1,290 @@
+# Commission 13.2 Rev 06 — Final Deployment and Acceptance
+
+Resume Commission 13.2 directly on TP-IGN01.
+
+The historian integration barrier has been resolved. Do not repeat completed database, parser, filesystem or historian provisioning work.
+
+Execute the following steps in order. Correct ordinary implementation errors and continue without returning interim assessments.
+
+## Step 1 — Preserve the verified baseline
+
+Retain the existing evidence demonstrating:
+
+- Both InfluxDB providers RUNNING.
+- Three historical probe values independently verified.
+- 38 imported measurements VERIFIED.
+- 18 latest-value channels verified.
+- Nine archived snapshots with SHA-256 verification.
+- Successful duplicate prevention and recovery.
+
+Record current project resource versions before modifying the permanent application.
+
+Do not regenerate these fixtures or reimport the existing 38 measurements.
+
+## Step 2 — Resolve Perspective Identity Provider configuration
+
+The isolated verification project reports No Identity Provider Configured.
+
+Perform these actions:
+
+1. Open the existing TBMC project configuration.
+2. Identify its currently assigned Identity Provider.
+3. Record the applicable project authentication settings and authorized security levels.
+4. Open the isolated CSV verification project in Designer.
+5. Navigate to Project → Project Properties → Project → General.
+6. Select the same existing Identity Provider used by TBMC.
+7. Configure the verification project's Perspective permissions to permit the existing authorized Supervisor test account.
+8. Save the verification project to the Gateway.
+9. Launch its Perspective session in a browser.
+10. Authenticate using the existing authorized account.
+
+Alternatively, use Gateway → Platform → System → Projects → Edit for the isolated project if it is not open in Designer.
+
+Do not change the production TBMC Identity Provider, user source, account passwords or security rules.
+
+Do not disable authentication to make the verification project accessible.
+
+If browser login requires manual credential entry, prepare the login screen and continue the remaining non-browser work.
+
+## Step 3 — Execute browser trend verification
+
+Use the 38 existing verified historical measurements.
+
+Configure the verification Perspective trends using the actual InfluxDB-CSV-Test historical paths.
+
+Display:
+
+- One REBEL discrete analytical sample trend.
+- One Repligen TFF process history trend.
+- Latest imported values.
+- Original measurement timestamps.
+- Engineering units.
+- CSV interface status.
+
+Compare the plotted results against the existing verified MariaDB and historian records.
+
+Capture browser screenshots showing actual measurements and timestamps.
+
+Do not substitute static chart data for historian queries.
+
+If the chart displays no data, inspect the configured historical path, time range, timezone and provider selection. Correct the identified configuration and repeat.
+
+## Step 4 — Incorporate the verified Kymera write recovery behavior
+
+The previous bulk write acknowledged three points but persisted only one.
+
+This is an identified provider behavior that must be handled by the permanent acquisition engine.
+
+Use the successful individual-write and readback procedure already demonstrated.
+
+For the initial permanent implementation:
+
+1. Select one pending measurement record.
+2. Query its exact historical path and acquisition timestamp.
+3. If the correct value already exists, do not write it again.
+4. If missing, execute an individual historical write.
+5. Perform bounded readback verification.
+6. Verify the original millisecond timestamp and value.
+7. Mark the measurement VERIFIED only after successful readback.
+8. If missing after the verification window, retain it in a retryable state.
+9. If a conflicting value exists, flag the conflict without overwriting it.
+
+Implement bounded retry intervals and a configurable processing limit per timer cycle.
+
+Do not rely solely on the returned historian write quality.
+
+Do not mark an entire file complete until every accepted measurement has been verified or explicitly dispositioned.
+
+Reuse the established persistent import journal.
+
+Do not reset existing VERIFIED records.
+
+## Step 5 — Deploy the permanent acquisition engine
+
+The temporary verification project is not the final implementation.
+
+Execute the following:
+
+1. Locate the verified acquisition library in the isolated project.
+2. Export the library and its dependent resources.
+3. Update the working TBMC project to its latest Gateway revision.
+4. Integrate the tested library into the TBMC project.
+5. Resolve library references and project dependencies.
+6. Open the existing TBMC Gateway Timer Script named Get_CSV_Data.
+7. Preserve its original configuration as a rollback artifact.
+8. Remove its placeholder UDT reference.
+9. Replace its implementation with the tested acquisition engine entry point.
+10. Configure fixed-delay execution at 10,000 milliseconds.
+11. Select a dedicated execution thread.
+12. Confirm that the four verification timers remain disabled.
+13. Verify that all eight physical equipment configurations remain disabled.
+14. Save the TBMC project to the Gateway.
+15. Enable the permanent Get_CSV_Data timer.
+16. Verify actual timer execution in Gateway diagnostics and logs.
+
+Before saving the shared project resources, recheck active batch claims and current application activity. Project saves can restart Gateway event scripts.
+
+If an active operation makes the save unsafe, retain the completed deployment resources and continue the remaining isolated tests.
+
+Do not perform a full Gateway restart.
+
+## Step 6 — Verify permanent timer operation
+
+The permanent timer must be proven operational rather than merely configured.
+
+Create one new, uniquely identified synthetic CSV fixture in an isolated commissioning directory.
+
+Temporarily enable only its synthetic acquisition configuration.
+
+Require the following:
+
+- Destination historian: InfluxDB-CSV-Test.
+- Destination bucket: TBMC-CSV-Commissioning.
+- Synthetic equipment identity.
+- No association with actual production equipment or batches.
+
+Allow the permanent TBMC/Get_CSV_Data timer to detect and process the file.
+
+Verify:
+
+- Automatic file detection.
+- Stable snapshot.
+- Successful parsing.
+- Persistent import journal.
+- Individual historical writes.
+- Actual historical readback.
+- Latest-value tag updates.
+- Archive completion.
+
+Present the identical file a second time.
+
+Verify zero additional measurement records.
+
+Disable the synthetic acquisition configuration after successful testing.
+
+Leave the permanent timer enabled and ready for field configuration.
+
+## Step 7 — Verify the eight field configurations
+
+Confirm the following configurations exist:
+
+- Room801/REB-01
+- Room801/RAM-01
+- Room801/FLE-01
+- Room805/IJM-01
+- Room805/REP-01
+- Room805/REP-02
+- Room805/REP-03
+- Room815/REP-01
+
+All eight physical equipment configurations shall remain disabled until actual export folders and vendor mappings are verified.
+
+Verify that each configuration contains:
+
+- Room-qualified equipment identity.
+- Configurable incoming directory.
+- Parser profile.
+- Measurement mapping profile.
+- Timestamp configuration.
+- Acquisition mode.
+- Historian destination.
+- Enable state.
+- Interface diagnostics.
+
+The intended field historian destination is the existing production InfluxDB provider.
+
+Simulation configurations must be prevented from using that destination.
+
+Verify the two REP-01 instances remain independent.
+
+## Step 8 — Execute application regression tests
+
+Use the existing 46-test matrix.
+
+Execute only outstanding tests and tests affected by the permanent deployment.
+
+Verify:
+
+1. Existing MFCS connections remain operational.
+2. Existing UNICORN connections remain operational.
+3. Existing equipment tag mappings remain unchanged.
+4. Production InfluxDB provider remains RUNNING.
+5. InfluxDB-CSV-Test remains RUNNING.
+6. Main equipment graphics load.
+7. Equipment detail screens load.
+8. Existing historical trends load.
+9. Alarm screens load.
+10. Existing report preview works.
+11. Existing browser PDF download works.
+12. Supervisor and Operator authentication remain functional.
+13. Existing role restrictions remain unchanged.
+14. Actual CSV equipment without connected sources displays no data.
+15. CSV diagnostics display correct configuration status.
+16. Persistent journal recovery works following controlled processing interruption.
+
+Use existing approved isolated test procedures for any write-capable lifecycle regression.
+
+Do not create, abort or complete actual operational batches to demonstrate regression acceptance.
+
+If a Gateway restart is required for full recovery testing and no maintenance window is available, record that specific test as outstanding. Complete all remaining tests.
+
+## Step 9 — Prepare field integration instructions
+
+Create a concise configuration worksheet for each equipment instance.
+
+Provide exact instructions for:
+
+1. Configuring automatic export in the vendor software.
+2. Selecting equipment-push or Ignition-pull acquisition.
+3. Establishing the final source directory.
+4. Verifying Gateway service account access.
+5. Obtaining a representative vendor CSV.
+6. Configuring column mappings.
+7. Verifying timestamps and engineering units.
+8. Enabling the individual equipment interface.
+9. Verifying current values and historical measurements.
+10. Disabling the interface if verification fails.
+
+The absence of actual equipment access is not a development completion blocker.
+
+## Step 10 — Final closeout
+
+Update the existing 46-test acceptance matrix and execution checkpoint.
+
+Create a final consolidated package:
+
+TBMC-COM13.2-Final-Closeout.zip
+
+Include:
+
+- Final execution summary.
+- Updated test matrix.
+- Perspective screenshots.
+- Historical verification results.
+- Permanent timer execution evidence.
+- Deployed resource manifest.
+- Eight equipment configuration records.
+- Import journal and recovery evidence.
+- Equipment connection worksheets.
+- Remaining client actions.
+- Rollback instructions.
+- PROD-to-DEV synchronization package and manifest.
+- Fresh protected Gateway backup reference.
+
+Do not include credentials or unrestricted operational database backups in the review ZIP.
+
+## Final execution directive
+
+Execute Steps 1 through 10 now.
+
+The Identity Provider configuration is an ordinary project configuration issue, not a reason to stop the commission.
+
+The historian integration has passed. Reuse its successful implementation.
+
+Do not return another interim report.
+
+Continue through permanent deployment, browser testing, regression verification and consolidated closeout.
+
+Only escalate genuine access, licensing or operational safety barriers after completing every independent activity.
+
+Report development acceptance separately from pending physical equipment integration and formal SAT.
