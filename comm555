@@ -1,0 +1,313 @@
+# Commission 13.2 Rev 05 — Historian Completion and Operational Deployment
+
+Resume Commission 13.2 on TP-IGN01.
+
+The database migration, eight equipment configurations, automatic file ingestion, SQL measurement storage, duplicate prevention, append handling and directory recovery have passed.
+
+Do not repeat these completed activities.
+
+## Step 1 — Establish the isolated historian destination
+
+The engineer authorizes creation of the following additional commissioning infrastructure:
+
+- InfluxDB server: 10.1.0.132:8086
+- Organization: TBMC
+- Bucket: TBMC-CSV-Commissioning
+- Retention: 30 days
+- Ignition historian provider: InfluxDB-CSV-Test
+- Dedicated bucket-scoped read/write token
+
+Do not modify the existing InfluxDB provider or TBMC-Sensor-Data bucket.
+
+Review the existing InfluxDB provisioning scripts, Commission 06H.1 handoff and authorized administrative access methods.
+
+Use the existing authorized InfluxDB administration session or CLI configuration.
+
+Execute:
+
+```powershell
+influx bucket list --host http://10.1.0.132:8086 --org TBMC
+```
+
+If TBMC-CSV-Commissioning does not exist, execute:
+
+```powershell
+influx bucket create --host http://10.1.0.132:8086 --org TBMC --name TBMC-CSV-Commissioning --retention 30d
+```
+
+Read back the resulting bucket ID.
+
+Create an API authorization with read/write permission limited to that bucket using:
+
+```powershell
+influx auth create --host http://10.1.0.132:8086 --org TBMC --read-bucket $bucketId --write-bucket $bucketId --description "TBMC CSV Commissioning"
+```
+
+Resolve $bucketId from the actual bucket creation or listing result.
+
+Use approved existing authentication. Do not expose tokens in command transcripts, screenshots or evidence files.
+
+If the CLI is unavailable, perform the equivalent operations through the authorized InfluxDB web interface:
+
+http://10.1.0.132:8086
+
+Load Data → Buckets → Create Bucket
+
+Load Data → API Tokens → Generate Custom API Token
+
+If administrative credentials are genuinely unavailable, identify that specific requirement and continue Steps 5 through 9 wherever independent execution is possible.
+
+Do not reset InfluxDB authentication or restart the database.
+
+## Step 2 — Create the additional Kymera provider
+
+Inspect the existing working InfluxDB historian configuration.
+
+Using the supported Ignition Gateway interface, create a second Kymera historian provider with:
+
+- Name: InfluxDB-CSV-Test
+- Server: http://10.1.0.132:8086
+- Organization: TBMC
+- Bucket: TBMC-CSV-Commissioning
+- Authentication: newly created bucket-scoped token
+
+Use the same compatible provider type and applicable settings as the existing working provider.
+
+Do not repoint or rename the existing provider.
+
+Verify that the new provider reaches its operational state and that the original provider remains operational.
+
+If the installed Kymera version does not support a second provider, document the exact limitation. Do not repoint the operational provider.
+
+## Step 3 — Execute the historical write probe
+
+Create a unique synthetic memory tag under:
+
+Commissioning/CSV13_2/HistoryProbe
+
+Configure its historical destination as InfluxDB-CSV-Test.
+
+Disable ordinary periodic historization of this probe during scripted historical write testing.
+
+Resolve its actual qualified historical path using the installed Gateway and historian configuration.
+
+Expected path structure:
+
+histprov:InfluxDB-CSV-Test:/sys:GATEWAY_NAME:/prov:TAG_PROVIDER:/tag:Commissioning/CSV13_2/HistoryProbe
+
+Replace GATEWAY_NAME and TAG_PROVIDER with verified runtime values.
+
+Execute the following from authorized Gateway scope:
+
+```python
+path = verifiedHistoryPath
+now = system.date.now()
+
+timestamps = [
+    system.date.addMinutes(now, -3),
+    system.date.addMinutes(now, -2),
+    system.date.addMinutes(now, -1)
+]
+
+values = [10.25, 20.50, 30.75]
+
+results = system.historian.storeDataPoints(
+    [path, path, path],
+    values,
+    timestamps,
+    [192, 192, 192]
+)
+
+for result in results:
+    print result
+```
+
+Then execute:
+
+```python
+history = system.historian.queryRawPoints(
+    paths=[path],
+    startTime=system.date.addMinutes(now, -4),
+    endTime=now,
+    returnFormat="TALL"
+)
+
+for row in system.dataset.toPyDataSet(history):
+    print list(row)
+```
+
+Verify all three values and original timestamps.
+
+Independently verify the actual stored records in the test InfluxDB bucket.
+
+If the initial write or query fails:
+
+1. Record the exact returned quality or exception.
+2. Verify provider status.
+3. Verify bucket and token permissions.
+4. Verify the historical path syntax.
+5. Verify tag registration requirements.
+6. Inspect Kymera Gateway logs.
+7. Correct the identified issue.
+8. Repeat using a distinct test path or timestamps.
+
+Do not repeatedly submit identical historical points without checking whether they were already stored.
+
+If the installed Kymera provider rejects scripted historical writes, investigate its supported ingestion methods. Preserve the existing historian architecture.
+
+A direct InfluxDB write does not count as acceptance unless the resulting data can also be correctly browsed and queried through the existing Ignition/Kymera architecture.
+
+## Step 4 — Resume existing WAITING_FOR_HISTORY records
+
+Inspect the existing CSV import journal and measurement records.
+
+Determine the exact number of pending synthetic measurements.
+
+Do not regenerate or reimport the original CSV files.
+
+Configure the synthetic import history destination as InfluxDB-CSV-Test.
+
+Resume the existing pending records.
+
+For each record:
+
+1. Resolve the historical destination.
+2. Check whether the measurement already exists.
+3. Write only missing measurements.
+4. Verify the original value and acquisition timestamp.
+5. Update the persistent record state.
+6. Update the latest-value tag where appropriate.
+7. Complete archival after successful processing.
+
+Do not mark records VERIFIED until historical readback succeeds.
+
+Capture before-and-after journal counts.
+
+Verify that the previously completed duplicate and append handling remains effective at the historian layer, not merely in MariaDB.
+
+## Step 5 — Complete current-value tag integration
+
+Create isolated synthetic current-value tags for all eight equipment configurations.
+
+Use the existing equipment hierarchy and approved source-type conventions.
+
+Implement:
+
+- Latest measurement value.
+- Original measurement timestamp.
+- Last successful import time.
+- Data availability.
+- Interface status.
+- Last error.
+- File processing counters.
+
+Verify that a late historical measurement does not overwrite a newer current value.
+
+Do not write synthetic measurements into actual equipment tags.
+
+## Step 6 — Complete Perspective integration
+
+Create or extend the existing CSV-compatible equipment presentation.
+
+Use isolated synthetic test equipment to demonstrate:
+
+- Current measurement values.
+- Engineering units.
+- Acquisition timestamp.
+- Interface status.
+- Data availability.
+- Historical trends.
+
+Verify at least one discrete REBEL sample trend and one continuous TFF completed-run trend.
+
+Use the actual test historian data.
+
+Capture browser screenshots.
+
+Preserve actual equipment no-data indications until physical connectivity is established.
+
+## Step 7 — Complete permanent Gateway deployment
+
+The isolated verification project and its temporary timers are not the final deployment.
+
+Integrate the tested shared acquisition library into the intended TBMC application project.
+
+Preserve and update the existing Get_CSV_Data Gateway Timer Script.
+
+Configure fixed-delay execution at 10-second intervals.
+
+Enable the permanent timer with all eight physical equipment source configurations disabled.
+
+Synthetic acquisition shall remain explicitly isolated from operational equipment.
+
+Verify:
+
+- Permanent timer executes.
+- No placeholder UDT references remain.
+- No duplicate timer processes the same directory.
+- Disabled equipment configurations do not generate unnecessary network errors.
+- Gateway logs contain no unexpected script exceptions.
+
+Remove or disable redundant verification timers after retaining their evidence.
+
+Do not delete the successful verification resources until permanent deployment passes.
+
+## Step 8 — Execute remaining acceptance tests
+
+Use the existing 46-test matrix.
+
+Run only tests that remain outstanding or require regression verification.
+
+Complete:
+
+- Historical write and independent readback.
+- Historian-level duplicate prevention.
+- Latest-value tag integration.
+- Perspective trend rendering.
+- Completed file archival.
+- Import interruption recovery.
+- Existing batch and report regression.
+- Existing OPC connectivity regression.
+- Security regression.
+- Permanent timer operation.
+
+Do not repeat completed filesystem-only tests unnecessarily.
+
+Perform Gateway restart testing only when operationally safe. Record that individual test as outstanding if a restart window is unavailable.
+
+## Step 9 — Final field configuration
+
+Verify all eight actual equipment source configurations remain disabled:
+
+- Room801/REB-01
+- Room801/RAM-01
+- Room801/FLE-01
+- Room805/IJM-01
+- Room805/REP-01
+- Room805/REP-02
+- Room805/REP-03
+- Room815/REP-01
+
+For actual equipment acquisition, prepare the normal production historian destination as InfluxDB, but do not enable field ingestion until actual export paths and vendor mappings are verified.
+
+Ensure that simulation configurations cannot use the production historian destination.
+
+Prepare the final equipment connection worksheets and PROD-to-DEV synchronization manifest.
+
+## Step 10 — Closeout
+
+Update the existing execution checkpoint and consolidated evidence package.
+
+Record actual PASS, FAIL and BLOCKED results for each test.
+
+Do not return another interim assessment.
+
+Execute all remaining authorized work.
+
+Do not stop because the old commissioning bucket was unavailable. This revision explicitly authorizes establishing the replacement test bucket and provider.
+
+The commission is development-complete only when the actual Gateway acquisition engine, historical storage, current values, trends, journal recovery and permanent deployment have been verified.
+
+Actual vendor export configuration and field connectivity remain separate activities.
+
+Begin with Step 1 now.
