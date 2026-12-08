@@ -1,0 +1,31 @@
+The InfluxDB administrative credentials were retained during original server provisioning. Investigate the existing protected credential storage before requesting new credentials.
+
+Database server: tp-cloud-ign02- (10.1.0.132).
+
+Inspect the following existing deployment records:
+
+- TBMC-InfluxDB-Readiness.md
+- TBMC-InfluxDB-Preparation-Runbook.md
+- DB-DEVELOPMENT-READINESS.md
+- Commission 02
+- Commission 04
+- Commission 06H.1
+- Commission 06H.3
+
+Inspect the established protected credential storage under C:\ProgramData\TBMC\InfluxDB and the original commissioning Windows account.
+
+Check the existing Influx CLI configurations and authorized administrative sessions.
+
+The production integration token is stored at:
+
+%LOCALAPPDATA%\TBMC\InfluxProduction\clients\Ignition-TP-IGN01-Production.dpapi
+
+However, that token is scoped to the production bucket and is not sufficient for creating a new bucket.
+
+Use the original administrative credential through the established authorized access method to create TBMC-CSV-Commissioning and its dedicated scoped token.
+
+Also check whether a previous commissioning bucket already exists and remains suitable for reuse.
+
+Do not reset credentials, reinstall InfluxDB, modify existing authorizations or expose secret values.
+
+Continue Commission 13.2 Rev 05 once the isolated historian destination is established.
