@@ -1,0 +1,192 @@
+# Commission 13.1 — Analytical Equipment Interface Discovery
+
+## 1. Objective
+
+Identify available equipment software, web interfaces, network shares and potential data acquisition pathways for additional TBMC analytical equipment.
+
+Execute discovery from the existing TBMC engineering workstation using its established network access.
+
+This is a read-only discovery commission. Acropolis is responsible for technical investigation before requesting assistance from TBMC.
+
+## 2. Target inventory
+
+| IP Address | Equipment | Confirmed Open Ports |
+|---|---|---|
+| 172.16.81.17 | Tornado HFPP785 Raman — candidate | 445 |
+| 172.16.81.40 | KNAUER IJM NanoScaler — candidate | 445 |
+| 172.16.81.251 | Unidentified | 80, 443 |
+| 172.16.81.252 | Unidentified | 80, 443 |
+| 172.16.81.113 | Unidentified — manual investigation | 5900 |
+| 172.16.81.114 | Unidentified — manual investigation | 5900 |
+| 172.16.81.16 | REBEL — candidate | None detected |
+| 172.16.81.21 | Nova FLEX2 — candidate | None detected |
+
+Do not repeat the full network sweep. Use the existing discovery results.
+
+## 3. Web interface investigation
+
+Use Microsoft Edge, Chrome or an available browser automation framework to navigate to:
+
+- http://172.16.81.251
+- https://172.16.81.251
+- http://172.16.81.252
+- https://172.16.81.252
+
+For each responding interface:
+
+1. Open the page in a browser.
+2. Record HTTP response status and redirects.
+3. Record the final URL and page title.
+4. Capture a full browser screenshot.
+5. Identify visible manufacturer, model, product name and software version.
+6. Record available login and configuration interfaces.
+7. Inspect available unauthenticated product information.
+8. Record certificate subject, issuer and hostname information where applicable.
+9. Determine whether the device appears to be laboratory equipment, a workstation management interface or network infrastructure.
+10. Identify any documented industrial communication or data export capabilities associated with the identified product.
+
+Use existing authorized credentials only where applicable and approved. Do not guess passwords, bypass authentication or change device configurations.
+
+If authentication is required and authorized credentials are unavailable, capture the login screen and continue with the remaining investigation.
+
+## 4. SMB interface investigation
+
+Investigate the following responding SMB hosts:
+
+- \\172.16.81.17
+- \\172.16.81.40
+
+Use Windows File Explorer and PowerShell or CMD to inspect available network shares.
+
+Initial commands:
+
+```powershell
+net view \\172.16.81.17
+net view \\172.16.81.40
+```
+
+For each host:
+
+1. Attempt hostname resolution.
+2. Enumerate accessible shares using the current authorized Windows session.
+3. Record share names, descriptions and access status.
+4. Identify accessible vendor software directories and data export folders.
+5. Inspect relevant directory and file metadata.
+6. Identify representative CSV, XML, JSON, TXT, SPC or other analytical data formats.
+7. Determine whether files appear to be automatically generated or manually exported.
+8. Identify available timestamps, sample identifiers, run identifiers and measurement units from authorized representative exports.
+9. Capture screenshots of accessible shares and relevant directories.
+10. Determine whether an automated Ignition file ingestion interface would be feasible.
+
+Do not modify, delete, move or rename any remote files. Do not access administrative shares or unrelated business data.
+
+If access is denied, record the exact Windows error and identify the access requirement. Continue with other unblocked activities.
+
+## 5. Vendor interface reconciliation
+
+Cross-reference discovery findings against the following vendor information.
+
+### Nova BioProfile FLEX2
+
+- Native OPC UA through embedded Bridge Computer.
+- TCP port 59888.
+- OPC Server 3.0+: opc.tcp://HOST:59888/NovaBiomedical
+- Older OPC Server: opc.tcp://HOST:59888/OpcExpert
+- Separate OPC Server license required.
+
+Manual:
+https://novabiomedicaldocs.com/wp-content/uploads/2024/10/LPN-60644-BioProfile-FLEX2-IFU-EN-Manual-OPC.pdf
+
+### 908 Devices / Repligen REBEL
+
+- Automated network CSV export.
+- Storage/Export configuration within vendor software.
+- Native OPC UA not confirmed.
+
+Manual:
+https://www.repligen.com/Products/analytics/REBEL%20XT/Resources/PATsmart-REBEL-Standard-Networking-Guide_26NOV2025.pdf
+
+### Tornado HFPP785
+
+- SpectralSoft software.
+- Potential OPC UA or Modbus TCP interface, dependent on installed software.
+- CSV and SPC data exports.
+- Potential Sartorius BioPAT integration.
+
+Reference:
+https://tornado-spectral.com/products/spectralsoft-software/
+
+### KNAUER IJM NanoScaler
+
+- PurityChrom LNP software.
+- OPC UA capability dependent on installed software.
+- CSV export.
+- TCP 10001–10004 documented for applicable AZURA modules.
+- HTTPS browser interface available with knauerOS, if installed.
+
+References:
+https://www.knauer.net/software-puritychrom
+https://www.knauer.net/library/lnp-systems
+
+## 6. Manual VNC investigation boundary
+
+The engineer will separately investigate:
+
+- 172.16.81.113
+- 172.16.81.114
+
+Do not initiate VNC connections to these workstations. Do not treat the outstanding manual investigation as a blocker to this commission.
+
+Provide placeholders in the equipment reconciliation register for subsequent manual findings.
+
+## 7. Required deliverables
+
+Create an evidence package under the existing TBMC-Deploy artifacts directory.
+
+Include:
+
+- 00-Execution-Summary.md
+- 01-Network-Discovery-Baseline.csv
+- 02-Web-Interface-Discovery.csv
+- 03-SMB-Discovery.csv
+- 04-Equipment-Reconciliation.csv
+- 05-Vendor-Interface-Assessment.md
+- 06-Proposed-Integration-Architecture.md
+- 07-Client-Actions-Required.md
+- 08-Next-Engineering-Actions.md
+- evidence/ — browser screenshots, File Explorer screenshots and command outputs
+
+The equipment reconciliation register shall include:
+
+- Device
+- Description
+- IP address
+- Hostname
+- Manufacturer
+- Model
+- Software version
+- OPC UA availability
+- CSV-only status
+- OPC endpoint
+- Web UI
+- SMB shares
+- Network reachability
+- Vendor manual link
+- Identification confidence
+- Outstanding actions
+
+Generate a consolidated Commission 13.1 review ZIP.
+
+Exclude credentials, sensitive analytical records and unrelated customer data from the review package.
+
+## 8. Acceptance criteria
+
+- All four identified web URLs investigated.
+- Both responding SMB hosts investigated.
+- Screenshots and command evidence captured.
+- Equipment identities established where possible.
+- Potential integration pathways documented.
+- Specific client assistance requirements identified only after completing available technical discovery.
+- Existing production services and configurations remain unchanged.
+
+Execute this commission now. Do not stop after preparing a plan. Complete all unblocked discovery activities and return the consolidated evidence package. Do not wait for the manual VNC investigation.
