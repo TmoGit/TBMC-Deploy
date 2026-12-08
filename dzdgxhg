@@ -1,0 +1,33 @@
+Perform final Commission 13.2 deficiency disposition only.
+
+Do not redevelop the CSV acquisition engine or repeat the 36 passed tests.
+
+Open the existing 46-test acceptance matrix and extract every FAIL, BLOCKED and NOT TESTED entry.
+
+For each outstanding test:
+
+1. Record the exact test ID, expected result, actual result and supporting evidence.
+2. Compare the result against the predeployment baseline.
+3. Classify the deficiency as:
+   - CSV implementation defect.
+   - Pre-existing application defect.
+   - Physical equipment dependency.
+   - Maintenance-window dependency.
+   - Unexecuted test.
+4. Correct and retest any CSV-specific defect.
+5. Execute any remaining tests that can be safely completed now.
+6. Transfer independently verified pre-existing deficiencies into the project SAT gap register.
+7. Transfer physical equipment dependencies into Commission 13.3.
+8. Retain maintenance-window-dependent tests for controlled execution before final acceptance.
+
+Do not modify existing OPC connections or batch lifecycle functionality merely to eliminate unrelated failures from the CSV commission.
+
+Do not convert failed tests into passed tests through administrative reclassification.
+
+Verify that the permanent TBMC/Get_CSV_Data timer remains operational, both historian providers remain RUNNING, and all eight physical equipment source configurations remain disabled.
+
+Update the final closeout ZIP with the deficiency disposition matrix, remaining actions and PROD-to-DEV synchronization manifest.
+
+Report CSV infrastructure readiness separately from overall application acceptance.
+
+Complete all unblocked activities and return the final results.
