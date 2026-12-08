@@ -1,0 +1,110 @@
+Windows PowerShell
+Copyright (C) Microsoft Corporation.著作權所有，並保留一切權利。
+
+PS C:\Windows\system32>
+>> $ips=@(113,114,251,252,16,17,21,40);$ports=@{59888='Nova OPC UA';10001='KNAUER Module';10002='KNAUER Module';10003='KNAUER Module';10004='KNAUER Module';4840='OPC UA';502='Modbus TCP';80='HTTP';443='HTTPS';8080='HTTP Alternate';8443='HTTPS Alternate';3389='RDP';5900='VNC';445='SMB'};$results=foreach($n in $ips){$ip="172.16.81.$n";Write-Host "`nTesting $ip" -ForegroundColor Cyan;foreach($p in ($ports.Keys|Sort-Object)){$c=New-Object System.Net.Sockets.TcpClient;$status='Timeout';try{$a=$c.BeginConnect($ip,$p,$null,$null);if($a.AsyncWaitHandle.WaitOne(1200,$false)){$c.EndConnect($a);$status='OPEN'}}catch{$status='Failed'}finally{$c.Close()};if($status -eq 'OPEN'){Write-Host "$ip : $p OPEN - $($ports[$p])" -ForegroundColor Green};[PSCustomObject]@{IP=$ip;Port=$p;Service=$ports[$p];Status=$status}}};$file=Join-Path ([Environment]::GetFolderPath('Desktop')) ("TBMC-Analyzer-Discovery-"+(Get-Date -Format 'yyyyMMdd-HHmmss')+".csv");$results|Export-Csv $file -NoTypeInformation;Write-Host "`nOPEN PORT SUMMARY" -ForegroundColor Cyan;$results|Where-Object Status -eq 'OPEN'|Format-Table -AutoSize;Write-Host "Full results saved to $file"
+
+Testing 172.16.81.113
+172.16.81.113 : 5900 OPEN - VNC
+
+Testing 172.16.81.114
+172.16.81.114 : 5900 OPEN - VNC
+
+Testing 172.16.81.251
+172.16.81.251 : 80 OPEN - HTTP
+172.16.81.251 : 443 OPEN - HTTPS
+
+Testing 172.16.81.252
+172.16.81.252 : 80 OPEN - HTTP
+172.16.81.252 : 443 OPEN - HTTPS
+
+Testing 172.16.81.16
+
+Testing 172.16.81.17
+172.16.81.17 : 445 OPEN - SMB
+
+Testing 172.16.81.21
+
+Testing 172.16.81.40
+172.16.81.40 : 445 OPEN - SMB
+
+OPEN PORT SUMMARY
+
+IP            Port Service Status
+--            ---- ------- ------
+172.16.81.113 5900 VNC     OPEN
+172.16.81.114 5900 VNC     OPEN
+172.16.81.251   80 HTTP    OPEN
+172.16.81.251  443 HTTPS   OPEN
+172.16.81.252   80 HTTP    OPEN
+172.16.81.252  443 HTTPS   OPEN
+172.16.81.17   445 SMB     OPEN
+172.16.81.40   445 SMB     OPEN
+
+
+Full results saved to C:\Users\user\Desktop\TBMC-Analyzer-Discovery-20261208-215629.csv
+PS C:\Windows\system32>
+>> foreach($n in @(17,40,113,114)){$ip="172.16.81.$n";Write-Host "`n=== $ip ===" -ForegroundColor Cyan;nbtstat -A $ip;foreach($p in @(135,139,4841,4842,60409)){$c=New-Object System.Net.Sockets.TcpClient;try{$a=$c.BeginConnect($ip,$p,$null,$null);if($a.AsyncWaitHandle.WaitOne(1500,$false)){$c.EndConnect($a);Write-Host "$ip TCP $p OPEN" -ForegroundColor Green}}catch{}finally{$c.Close()}}}
+
+=== 172.16.81.17 ===
+
+Embedded NIC 1:
+節點 IP 位址: [172.16.81.201] 範圍識別碼: []
+
+           NetBIOS 遠端電腦名稱表格
+
+       名稱               類型         狀態
+    ---------------------------------------------
+    DESKTOP-TH7IQEJ<20>  唯一          已登錄
+    DESKTOP-TH7IQEJ<00>  唯一          已登錄
+    WORKGROUP      <00>  群組          已登錄
+
+    MAC 位址 = D4-5D-64-6D-2C-EE
+
+
+Embedded NIC 2:
+節點 IP 位址: [0.0.0.0] 範圍識別碼: []
+
+    找不到主機。
+172.16.81.17 TCP 135 OPEN
+172.16.81.17 TCP 139 OPEN
+
+=== 172.16.81.40 ===
+
+Embedded NIC 1:
+節點 IP 位址: [172.16.81.201] 範圍識別碼: []
+
+    找不到主機。
+
+Embedded NIC 2:
+節點 IP 位址: [0.0.0.0] 範圍識別碼: []
+
+    找不到主機。
+172.16.81.40 TCP 135 OPEN
+172.16.81.40 TCP 139 OPEN
+
+=== 172.16.81.113 ===
+
+Embedded NIC 1:
+節點 IP 位址: [172.16.81.201] 範圍識別碼: []
+
+    找不到主機。
+
+Embedded NIC 2:
+節點 IP 位址: [0.0.0.0] 範圍識別碼: []
+
+    找不到主機。
+
+=== 172.16.81.114 ===
+
+Embedded NIC 1:
+節點 IP 位址: [172.16.81.201] 範圍識別碼: []
+
+    找不到主機。
+
+Embedded NIC 2:
+節點 IP 位址: [0.0.0.0] 範圍識別碼: []
+
+    找不到主機。
+PS C:\Windows\system32>
+PS C:\Windows\system32> foreach($n in @(17,40,113,114)){$ip="172.16.81.$n";Write-Host "`n=== $ip ===" -ForegroundColor Cyan;nbtstat -A $ip;foreach($p in @(135,139,4841,4842,60409)){$c=New-Object System.Net.Sockets.TcpClient;try{$a=$c.BeginConnect($ip,$p,$null,$null);if($a.AsyncWaitHandle.WaitOne(1500,$false)){$c.EndConnect($a);Write-Host "$ip TCP $p OPEN" -ForegroundColor Green}}catch{}finally{$c.Close()}}}
