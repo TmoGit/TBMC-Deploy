@@ -1,0 +1,1 @@
+Set-Clipboard -Value ([pscredential]::new('COM132', (Get-Content -Raw -LiteralPath "$env:LOCALAPPDATA\TBMC\InfluxProduction\clients\COM132-CSV-Test.dpapi" | ConvertTo-SecureString)).GetNetworkCredential().Password)
