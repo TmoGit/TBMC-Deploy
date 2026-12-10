@@ -1,0 +1,34 @@
+Do not stop Commission 14 or request a TBMC DBA yet. Acropolis previously performed the authenticated MariaDB restoration on this server.
+
+Execute the following ordered procedure:
+
+1. Inspect the original deployment scripts under C:\TBMC\TBMC-Deploy, specifically database\Restore-MariaDB.ps1, database\Restore-Database.ps1 and Windows\Restore-VM133Artifacts.ps1.
+
+2. Review the original administrative database access procedure and protected credential references in C:\TBMC\Secure and C:\TBMC\Logs.
+
+3. Reuse an existing authorized MariaDB administrative connection if available. Execute:
+
+SELECT NAME, FILENAME
+FROM information_schema.INNODB_SYS_TABLESPACES
+ORDER BY NAME;
+
+4. If the query succeeds, resolve every returned tablespace filename against the effective MariaDB data directory. Identify any external tablespaces and incorporate them into the migration procedure.
+
+5. Independently inspect the effective MariaDB data directory for .isl files, symbolic links, junctions and other external storage references. Inspect effective database configuration for separately located InnoDB system tablespaces, undo files, logs and other database storage.
+
+6. Review the original logical migration schema for DATA DIRECTORY and INDEX DIRECTORY declarations. Treat these findings as supporting evidence, not a substitute for an authoritative current instance-wide inventory.
+
+7. If the original administrative access method is unavailable, retain the MariaDB cutover gate until complete storage coverage can be established through an authorized, supported method.
+
+8. Continue all independent Commission 14 activities, including:
+   - Complete PROD CSV replay verification.
+   - Verify all eight physical sources remain disabled.
+   - Correct backup staging locations.
+   - Investigate DEV persistent disk availability.
+   - Execute eligible DEV storage migrations.
+   - Complete storage monitoring.
+   - Prepare and verify MariaDB migration and rollback scripts.
+
+Do not reset database credentials, grant PROCESS to the Ignition application account, disable authentication or assume that an incomplete tablespace inventory proves all database files are contained within the data directory.
+
+Execute these steps now. Return only after all independent activities have been completed or a genuine access or storage barrier has been established.
