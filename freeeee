@@ -1,0 +1,99 @@
+# Commission 14 Rev 01 — Resolve Remaining Storage Dependencies
+
+Resume Commission 14. Do not repeat completed PROD CSV migration, replay verification, backup staging or disk monitoring tests.
+
+## Step 1 — Resolve DEV disk identity
+
+The DEV server has an attached 1 TiB RAW disk.
+
+Execute the following through the established DEV SSH connection:
+
+```powershell
+Get-Disk | Format-List Number,FriendlyName,SerialNumber,UniqueId,Location,BusType,Size,PartitionStyle,IsBoot,IsSystem,IsOffline,IsReadOnly
+
+Get-CimInstance Win32_DiskDrive |
+    Select-Object Index,Model,SerialNumber,Size,SCSIPort,SCSITargetId,SCSILogicalUnit
+```
+
+Retry Azure metadata discovery using a direct connection that bypasses proxy settings:
+
+```powershell
+curl.exe --noproxy "*" --connect-timeout 5 --max-time 10 -H "Metadata:true" "http://169.254.169.254/metadata/instance/compute/storageProfile?api-version=2021-02-01"
+```
+
+If successful, correlate the managed data disk LUN and size with the actual Windows disk.
+
+If unsuccessful, use an existing authorized Azure management session to inspect the attached disks.
+
+If no Azure management session is available, request only the Azure VM Disks page showing the 1 TiB managed disk and LUN.
+
+Do not weaken DEV network isolation or firewall configuration to access Azure metadata.
+
+## Step 2 — Prepare DEV data disk
+
+Once the disk is positively identified as the intended persistent managed data disk, confirm:
+
+- It is not the operating system disk.
+- It is not temporary Azure storage.
+- It has no existing partitions.
+- It contains no required existing data.
+- Initialization is authorized.
+- Its disk number and unique identity match the verified inventory.
+
+Initialize only that verified disk as GPT.
+
+Create an NTFS data volume using an available drive letter. Prefer E: if D: is reserved for Azure temporary storage.
+
+Use the volume label TBMC-DATA.
+
+Do not initialize or format any other disk.
+
+Continue the existing Commission 14 DEV MariaDB and local InfluxDB migration procedures.
+
+Prepare the environment-specific CSV and backup directories.
+
+Execute DEV application and isolation regression tests.
+
+## Step 3 — Resolve PROD MariaDB administrative dependency
+
+The original administrative credential returned ERROR 1045.
+
+Do not repeatedly retry the failed credential.
+
+Do not reset accounts or modify grants.
+
+When the authorized MariaDB administrator connection is available, execute:
+
+```sql
+SELECT NAME,FILENAME
+FROM information_schema.INNODB_SYS_TABLESPACES
+ORDER BY NAME;
+```
+
+Reconcile the returned paths against the effective data directory and previously completed filesystem inspection.
+
+Verify complete database recovery coverage.
+
+Execute the prepared MariaDB migration script during an appropriate commissioning maintenance window.
+
+Verify the new data directory, original database contents, IgnitionDB connection, application operation and database integrity.
+
+## Step 4 — Close CSV-22
+
+During the controlled PROD Gateway restart associated with MariaDB relocation, execute the previously defined exactly-once CSV recovery test.
+
+Verify persistent journal recovery, historical readback, duplicate prevention and archive completion.
+
+Update the Commission 13.2 acceptance matrix only after successful execution.
+
+## Step 5 — Closeout
+
+Update the existing Commission 14 checkpoint and evidence package.
+
+Continue all independent workstreams.
+
+Do not repeat completed investigations.
+
+Do not synchronize the PROD application to DEV during this commission.
+
+Return the final before-and-after storage architecture, migration verification, remaining deficiencies and rollback disposition.
