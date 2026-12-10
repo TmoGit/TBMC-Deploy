@@ -1,0 +1,40 @@
+Perform a forensic reconciliation of the original successful MariaDB administrative connection used during the November 5 migration.
+
+Do not simply retry the currently failing credential file.
+
+The original migration successfully backed up the complete destination MariaDB instance, restored ignition_config and created the schema-scoped application account tbmc_ignition_eb33916a. Existing MariaDB administrators were preserved.
+
+Review the following original resources:
+
+- C:\TBMC\Secure\destination-restore-20261105-043858
+- C:\TBMC\Secure
+- C:\TBMC\Logs\TBMC-Contextual-Restore.json
+- C:\TBMC\Logs\TBMC-Ignition-Migration-Report.md
+- C:\TBMC\TBMC-Deploy\database\Restore-MariaDB.ps1
+- C:\TBMC\TBMC-Deploy\database\Restore-Database.ps1
+- C:\TBMC\TBMC-Deploy\Windows\Restore-VM133Artifacts.ps1
+
+Trace the actual successful administrative client invocation from the original execution scripts and logs.
+
+Establish:
+
+1. Exact MariaDB client executable.
+2. Administrative username.
+3. Credential file actually used during the successful import.
+4. Whether the credential was supplied through an option file, protected configuration or another approved mechanism.
+5. Host, port and connection transport.
+6. Original option-file argument placement and option group.
+7. Whether the identified credential file has changed since November 5.
+8. Whether any subsequent commission changed administrative accounts or authentication configuration.
+
+Reproduce the original successful administrative connection using the same verified parameters and authorized stored credential.
+
+First execute SELECT CURRENT_USER(), USER(), @@hostname, @@port, @@datadir.
+
+If successful, execute the required INNODB_SYS_TABLESPACES inventory and continue Commission 14.
+
+Do not expose passwords in output, reset accounts, bypass authentication or modify privileges.
+
+If authentication still fails, provide a side-by-side comparison of the November 5 successful connection procedure and the current unsuccessful procedure, with secret values redacted.
+
+Determine what actually changed rather than reporting ERROR 1045 again.
