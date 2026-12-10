@@ -1,0 +1,1394 @@
+# Commission 14 Rev 00 — Server Storage Architecture Correction and Verification
+
+**Project:** TBMC Equipment Monitoring System  
+**Organization:** Acropolis Engineers  
+**Execution environments:** PROD and DEV  
+**Execution type:** Infrastructure optimization and pre-release commissioning  
+**Repository:** https://github.com/TmoGit/TBMC-Deploy
+
+## 1. Objective
+
+Investigate and correct the storage architecture of the TBMC production and development servers.
+
+Where suitable persistent secondary storage exists, relocate application-generated data, contextual database files, CSV acquisition infrastructure and backup staging away from the operating system volume.
+
+Implement the corrections directly on the applicable servers and verify application functionality following migration.
+
+This is an implementation commission, not an infrastructure assessment.
+
+Complete all authorized and unblocked implementation activities. Do not stop after generating a storage inventory or migration plan.
+
+## 2. Target environments
+
+| Parameter | PROD | DEV |
+|---|---|---|
+| Server | TP-IGN01 | TBMC-DEV |
+| IP | 172.16.81.201 | 10.1.0.133 |
+| DEV Windows hostname | N/A | tp-cloud-ign03- — verify |
+| Azure VM | N/A | tp-cloud-ign03-vm |
+| Ignition | Expected 8.3.4 | Verify installed version |
+| Contextual DB | Local MariaDB | Local MariaDB |
+| DB connection | IgnitionDB | Verify existing name |
+| Contextual schema | ignition_config | ignition_config |
+| Historian | Remote InfluxDB | Local InfluxDB |
+| InfluxDB endpoint | 10.1.0.132:8086 | 127.0.0.1:8086 |
+| Secondary disk | D: observed | Investigate |
+| Equipment sources | Physical equipment | Simulated equipment |
+
+Use the established local execution environment on TP-IGN01 and existing authenticated SSH connection to DEV.
+
+Do not reinstall Codex, Git or engineering development tools on DEV.
+
+Confirm host identity before executing any write-capable command.
+
+## 3. Design basis
+
+The Digital Design Specification dated August 13, 2026 identifies:
+
+- SER-07: two 256 GB SSDs.
+- Section 7.5.1: InfluxDB time-series historian.
+- Section 7.5.2: relational SQL contextual database supporting batch workflow, configuration, audit, equipment claims and reporting.
+
+The DS does not explicitly assign the two SSDs to operating system and application data functions.
+
+The November 2 infrastructure right-sizing assessment recommends separating MariaDB data, logs and backup staging from the operating system disk.
+
+This commission establishes that allocation as the proposed as-built architecture, subject to actual disk availability and persistence verification.
+
+## 4. Execution continuity
+
+Use a persistent execution checkpoint:
+
+COM14-Execution-State.json
+
+Record separately for PROD and DEV:
+
+- Phase.
+- Step.
+- Status.
+- Before configuration.
+- After configuration.
+- Evidence location.
+- Error or blocker.
+- Next executable action.
+
+Allowed statuses:
+
+- PASS
+- FAIL
+- BLOCKED
+- NOT APPLICABLE
+- NOT STARTED
+
+After each completed step, update the checkpoint and proceed automatically.
+
+Do not repeat completed work following an interruption.
+
+If one server or component is blocked, continue all independent activities on the other server or component.
+
+Do not return an interim planning report.
+
+## 5. Mandatory preservation requirements
+
+Preserve all existing:
+
+- MariaDB databases and records.
+- Database accounts and privileges.
+- IgnitionDB JDBC connection.
+- MFCS connections.
+- UNICORN connections.
+- Kymera historian providers.
+- InfluxDB buckets and authentication.
+- Equipment tag hierarchy.
+- Batch lifecycle functionality.
+- Terminal lifecycle journal.
+- Runtime batch identifiers.
+- Report and audit associations.
+- Security configuration.
+- Commission 13.2 CSV acquisition engine.
+- CSV import journals and measurement identities.
+- Existing CSV archives and quarantined files.
+
+Do not reset credentials.
+
+Do not reinitialize databases.
+
+Do not upgrade software.
+
+Do not restore an older Gateway over the current application.
+
+Do not delete original database directories during this commission.
+
+Do not modify the remote production InfluxDB server at 10.1.0.132.
+
+## 6. Storage inventory — Execute on both servers
+
+Run the following PowerShell commands under authorized administrative access.
+
+### 6.1 Verify host identity
+
+```powershell
+hostname
+whoami
+Get-NetIPAddress -AddressFamily IPv4 |
+    Select-Object InterfaceAlias,IPAddress
+```
+
+Compare the returned host and IP addresses with the intended target.
+
+### 6.2 Inventory disks
+
+```powershell
+Get-Disk |
+    Select-Object Number,FriendlyName,SerialNumber,
+    BusType,PartitionStyle,OperationalStatus,
+    HealthStatus,Size,Location |
+    Format-List
+```
+
+```powershell
+Get-Partition |
+    Select-Object DiskNumber,PartitionNumber,
+    DriveLetter,Type,Size |
+    Format-Table -AutoSize
+```
+
+```powershell
+Get-Volume |
+    Select-Object DriveLetter,FileSystemLabel,
+    FileSystem,HealthStatus,
+    @{N='SizeGB';E={
+        [math]::Round($_.Size/1GB,2)
+    }},
+    @{N='FreeGB';E={
+        [math]::Round($_.SizeRemaining/1GB,2)
+    }} |
+    Format-Table -AutoSize
+```
+
+```powershell
+Get-PhysicalDisk |
+    Select-Object FriendlyName,SerialNumber,
+    MediaType,HealthStatus,OperationalStatus,Size
+```
+
+### 6.3 Inspect secondary volume
+
+If D: exists, execute:
+
+```powershell
+Get-Partition -DriveLetter D | Get-Disk
+
+Get-ChildItem D:\ -Force |
+    Select-Object Name,Mode,LastWriteTime
+```
+
+Also inspect other available persistent drive letters.
+
+Determine whether C: and D: represent separate disks or separate partitions on the same disk.
+
+Record the actual result rather than assuming the DS hardware configuration was implemented.
+
+### 6.4 Check existing application directories
+
+Inspect:
+
+- C:\TBMC
+- D:\TBMC
+- C:\ProgramData\TBMC
+- Actual Ignition installation directory.
+- Actual MariaDB installation and data directories.
+- Existing backup destinations.
+- Existing CSV directories.
+
+Calculate actual directory sizes without following junctions or reparse-point loops.
+
+Identify existing storage consumers before allocating new directories.
+
+## 7. Persistent disk qualification
+
+### 7.1 PROD
+
+Determine whether D: is:
+
+- A healthy persistent local disk.
+- A separate persistent partition.
+- A mounted network or virtual storage volume.
+- A recovery, removable or temporary volume.
+
+Use D: only if confirmed suitable for persistent application data.
+
+If D: is already in use, preserve existing contents and determine available capacity.
+
+Do not format, initialize or repartition it.
+
+### 7.2 DEV — Azure disk verification
+
+Do not assume D: is persistent.
+
+Azure Windows virtual machines can expose temporary host storage as D:.
+
+Inspect:
+
+- Volume label.
+- Disk number.
+- Disk location.
+- Logical Unit Number.
+- Azure VM disk inventory.
+- Managed disk attachment information.
+
+Use the existing authorized Azure portal or management interface to correlate the guest disk with an attached persistent managed disk.
+
+Decision logic:
+
+| Finding | Action |
+|---|---|
+| D: is a persistent managed data disk | Use D: |
+| D: is temporary Azure storage | Exclude D: |
+| E: or another volume is a persistent managed disk | Use that volume |
+| Only persistent C: exists | Preserve current locations; prepare data-disk attachment recommendation |
+| Disk persistence cannot be established | Do not move persistent data |
+| Persistent disk exists but capacity is insufficient | Prepare capacity recommendation; continue other work |
+
+Do not attach new billable Azure resources, change disk tiers or resize disks without approval.
+
+Do not change the Azure temporary disk drive letter.
+
+Do not require PROD and DEV to use identical drive letters.
+
+Use an environment-specific data root.
+
+### 7.3 Capacity gate
+
+Measure the actual size of every component proposed for relocation.
+
+Confirm sufficient free space for:
+
+- Active database files.
+- CSV directories and archives.
+- Migration staging.
+- Required backup copies.
+- Expected growth.
+- Operational free-space headroom.
+
+Use 25% free space after migration as the initial engineering headroom target unless an existing approved requirement specifies otherwise.
+
+Do not migrate a component if the destination cannot safely accommodate it.
+
+## 8. Target directory architecture
+
+For PROD, use the following proposed root if D: qualifies:
+
+D:\TBMC\
+
+For DEV, use the verified persistent data volume:
+
+<DataVolume>:\TBMC\
+
+Create applicable directories:
+
+```text
+TBMC
+    MariaDB
+        Data
+        Logs
+        Temp
+    InfluxDB
+        Engine
+        Metadata
+        Backups
+    CSV
+        Incoming
+        Processing
+        Archive
+        Rejected
+        Configuration
+        Simulation
+        Logs
+    Backups
+        Ignition
+        MariaDB
+    Reports
+    Commissioning
+```
+
+InfluxDB directories are applicable to DEV only unless another local InfluxDB instance is independently identified.
+
+Preserve the existing room-qualified CSV directory hierarchy from Commission 13.2.
+
+Do not reorganize equipment identities unnecessarily.
+
+Do not create redundant directories where equivalent persistent storage already exists.
+
+## 9. Windows service discovery
+
+Execute on both servers:
+
+```powershell
+Get-CimInstance Win32_Service |
+    Where-Object {
+        $_.Name -match 'MariaDB|MySQL|Ignition|Influx' -or
+        $_.DisplayName -match 'MariaDB|MySQL|Ignition|Influx'
+    } |
+    Select-Object Name,DisplayName,State,
+    StartMode,StartName,PathName |
+    Format-List
+```
+
+Identify the actual:
+
+- Ignition service name.
+- MariaDB service name.
+- InfluxDB service name where applicable.
+- Service account identities.
+- Executable locations.
+- Startup arguments.
+- Configuration files.
+- Service wrapper settings.
+
+Do not assume service names.
+
+Retain sensitive service configuration only in protected local evidence storage.
+
+Create a sanitized service inventory for the review package.
+
+## 10. MariaDB effective configuration
+
+Use the established Ignition JDBC connection.
+
+Do not repeat the failed standalone MariaDB credential approach from Commission 13.2.
+
+Execute the following in authorized Ignition scripting scope:
+
+```python
+db = "IgnitionDB"
+
+rows = system.db.runPrepQuery(
+    "SELECT DATABASE() AS dbname, "
+    "@@hostname AS dbhost, "
+    "@@version AS version, "
+    "@@datadir AS datadir, "
+    "@@basedir AS basedir, "
+    "@@tmpdir AS tmpdir",
+    [],
+    db
+)
+
+for row in rows:
+    print list(row)
+```
+
+Verify that the database is hosted on the expected local server.
+
+Then execute:
+
+```python
+rows = system.db.runPrepQuery(
+    "SHOW GLOBAL VARIABLES WHERE Variable_name IN "
+    "('datadir','basedir','tmpdir','log_error',"
+    "'general_log_file','slow_query_log_file',"
+    "'log_bin_basename','relay_log_basename',"
+    "'innodb_data_home_dir','innodb_log_group_home_dir',"
+    "'innodb_undo_directory','aria_log_dir_path')",
+    [],
+    db
+)
+
+for row in rows:
+    print list(row)
+```
+
+Record actual data, log and temporary-file paths.
+
+Inspect the MariaDB Windows service configuration to identify the effective my.ini or other option file.
+
+Check for:
+
+- Explicit --defaults-file arguments.
+- Explicit --datadir arguments.
+- Included configuration files.
+- Service wrapper overrides.
+- External tablespaces.
+- Encryption key files.
+- Binary logs outside the data directory.
+- Other externally located database files.
+
+Do not modify the first my.ini file found without confirming it is the effective configuration.
+
+If the database already resides on the qualified persistent data volume, mark the data-directory migration NOT APPLICABLE and continue with other components.
+
+## 11. Database baseline
+
+Using IgnitionDB, execute:
+
+```python
+rows = system.db.runPrepQuery(
+    "SELECT TABLE_NAME, ENGINE, DATA_LENGTH, INDEX_LENGTH "
+    "FROM INFORMATION_SCHEMA.TABLES "
+    "WHERE TABLE_SCHEMA = DATABASE() "
+    "ORDER BY TABLE_NAME",
+    [],
+    "IgnitionDB"
+)
+
+for row in rows:
+    print list(row)
+```
+
+Record:
+
+- Exact table inventory.
+- Actual table counts.
+- Table engines.
+- Schema definitions.
+- Index definitions.
+- Existing views, routines, triggers and events where authorized.
+- Database version.
+- Existing character set and collation.
+
+Record exact row counts for all accessible contextual base tables.
+
+Use approved table identifiers retrieved from the database catalog when constructing count queries.
+
+Pay particular attention to:
+
+- Batch setup records.
+- Equipment associations.
+- Equipment claims.
+- Batch audit records.
+- Report caches.
+- Terminal lifecycle journal.
+- CSV interface configuration.
+- CSV import journal.
+- CSV measurement-level records.
+
+Reconcile the actual current inventory.
+
+Do not assume the original 23-table baseline remains current after Commission 13.2.
+
+## 12. Backup preparation
+
+Before migration, capture:
+
+1. Fresh native Ignition Gateway backup.
+2. Effective MariaDB option files.
+3. Windows service configuration.
+4. Relevant scheduled tasks.
+5. Current CSV interface configuration.
+6. Existing CSV processing state.
+7. Existing data-directory ACLs.
+8. Database backup using an established authorized backup method.
+
+Use the previously demonstrated MariaDB logical backup procedure where its credential and privilege requirements are satisfied.
+
+If the logical backup account lacks routine, trigger or event permissions, do not claim the export is complete.
+
+A consistent full cold backup of the complete MariaDB instance, after graceful shutdown, is an acceptable alternative when complete logical backup is unavailable.
+
+Never use a live file copy of an active MariaDB data directory as the authoritative backup.
+
+Preserve the original database directory as a rollback copy.
+
+Store recovery files in restricted locations.
+
+Verify sufficient recoverable backup storage before migration.
+
+Local backups on the same server are staging copies and do not replace external disaster recovery.
+
+## 13. Migration order
+
+If DEV has a suitable persistent data disk, execute and verify its MariaDB migration first.
+
+Use the successfully verified procedure on PROD after resolving any DEV-specific implementation issues.
+
+If DEV lacks a suitable disk, continue PROD preparation and migration independently.
+
+Do not make DEV disk availability a prerequisite for PROD storage correction.
+
+Keep each environment's data and credentials separate.
+
+## 14. Maintenance and activity gate
+
+Before any service interruption on PROD:
+
+1. Execute the existing Commission 06Q active batch claim query.
+2. Verify current equipment operation.
+3. Inspect Gateway Store and Forward status.
+4. Check active CSV import states.
+5. Verify current reporting and batch activity.
+6. Confirm an appropriate commissioning maintenance window exists.
+
+Zero active batch claims alone does not prove that no physical equipment run is active.
+
+Do not interrupt an active monitored laboratory run without explicit approval.
+
+Use an existing approved maintenance window if available.
+
+If no suitable window exists:
+
+- Complete all backup and migration preparation.
+- Prepare the executable cutover script.
+- Complete DEV migration if independently safe.
+- Complete non-disruptive storage work.
+- Identify the exact remaining maintenance requirement.
+
+Do not stop the entire commission.
+
+DEV service interruptions are permitted for controlled migration and recovery testing after confirming no other engineering activity is affected.
+
+## 15. MariaDB data-directory migration
+
+Perform separately on each qualified server.
+
+### 15.1 Resolve migration variables
+
+The migration script shall use verified values for:
+
+- Actual MariaDB service name.
+- Actual Ignition service name.
+- Existing MariaDB data directory.
+- Destination MariaDB data directory.
+- Effective MariaDB option file.
+- Database service identity.
+- Migration evidence directory.
+
+Do not execute unresolved placeholders.
+
+### 15.2 Prepare destination
+
+Create the destination directory and restricted permissions.
+
+Preserve or reproduce the existing required MariaDB data-directory ACLs.
+
+Verify the actual database service account has the required access.
+
+Do not grant Everyone full control.
+
+Do not modify unrelated directory permissions.
+
+Ensure the target directory is empty or contains only explicitly verified migration staging data.
+
+### 15.3 Quiesce application writes
+
+During the approved maintenance window:
+
+1. Disable CSV acquisition temporarily.
+2. Record the previous timer enable state.
+3. Allow active imports to complete or reach a recoverable journal checkpoint.
+4. Verify pending database and historian queues.
+5. Stop Ignition gracefully to prevent application writes during the contextual database cutover.
+6. Stop any other authorized MariaDB consumers that could write to the database.
+
+### 15.4 Stop MariaDB
+
+Use the verified service names.
+
+```powershell
+Stop-Service -Name $IgnitionService -ErrorAction Stop
+
+(Get-Service -Name $IgnitionService).WaitForStatus(
+    'Stopped',
+    [TimeSpan]::FromMinutes(2)
+)
+
+Stop-Service -Name $MariaDBService -ErrorAction Stop
+
+(Get-Service -Name $MariaDBService).WaitForStatus(
+    'Stopped',
+    [TimeSpan]::FromMinutes(2)
+)
+```
+
+Verify the MariaDB server process has exited.
+
+Verify the MariaDB error log indicates a clean shutdown.
+
+If graceful shutdown fails, do not force-kill the database process.
+
+Recover the original service state and investigate the cause.
+
+### 15.5 Copy the database files
+
+Copy the complete stopped database instance.
+
+Example command using verified variables:
+
+```powershell
+robocopy "$SourceData" "$TargetData" `
+    /E /COPYALL /DCOPY:DAT /R:2 /W:2 /XJ `
+    /LOG:"$EvidenceRoot\MariaDB-Copy.log"
+
+$CopyResult = $LASTEXITCODE
+
+if ($CopyResult -ge 8) {
+    throw "MariaDB copy failed: $CopyResult"
+}
+```
+
+A Robocopy exit code below 8 is not, by itself, proof that the database copy is complete.
+
+Verify:
+
+- Relative file paths.
+- File counts.
+- File sizes.
+- SHA-256 hashes.
+- Required ACLs.
+- External tablespace dependencies.
+
+Handle any legitimate external database files separately.
+
+Do not blindly follow junctions or omit externally located database data.
+
+Preserve the original data directory.
+
+Do not use /MOVE or /MIR.
+
+### 15.6 Update effective configuration
+
+Back up the effective option file and service configuration.
+
+Change only the applicable storage paths.
+
+Example target configuration:
+
+```ini
+[mysqld]
+datadir=D:/TBMC/MariaDB/Data
+```
+
+If tmpdir and log locations are explicitly configured and can safely be relocated, update them to the corresponding target directories.
+
+Preserve all other settings.
+
+If service startup arguments override datadir, update the effective service configuration using the supported existing service management mechanism.
+
+If the original my.ini resides within the old data directory, explicitly reconcile its future location and service reference.
+
+Do not change:
+
+- Port.
+- Bind address.
+- Authentication.
+- Server identifier.
+- Character set.
+- SQL mode.
+- Existing database privileges.
+
+### 15.7 Start MariaDB
+
+```powershell
+Start-Service -Name $MariaDBService -ErrorAction Stop
+
+(Get-Service -Name $MariaDBService).WaitForStatus(
+    'Running',
+    [TimeSpan]::FromMinutes(2)
+)
+```
+
+Verify the database process and local listener.
+
+Inspect the MariaDB error log for startup errors.
+
+Use an existing authorized administrative database connection to confirm the new data directory and database baseline before reopening application writes.
+
+Do not allow an application to connect to a newly initialized or empty database.
+
+### 15.8 Verify database integrity
+
+Execute:
+
+```sql
+SELECT DATABASE(), @@hostname, @@version, @@datadir;
+```
+
+Expected result:
+
+- Original schema.
+- Original server identity.
+- Original database version.
+- New qualified data directory.
+
+Verify:
+
+- All original databases remain present.
+- Original table inventory matches.
+- Original row counts match the quiesced baseline.
+- Required accounts and privileges are preserved.
+- Batch and audit associations remain intact.
+- CSV configuration and import records are preserved.
+
+Run supported database integrity checks where appropriate.
+
+Only after the database passes verification, restore Ignition and other authorized application consumers.
+
+Verify IgnitionDB returns VALID.
+
+### 15.9 Rollback
+
+If MariaDB fails before application writes resume:
+
+1. Stop the migrated MariaDB instance gracefully.
+2. Restore the original option file and service configuration.
+3. Restore original data-directory reference.
+4. Start the original MariaDB instance.
+5. Verify database integrity.
+6. Restore Ignition and previous acquisition state.
+
+If new writes have occurred on the migrated database, the original directory may be stale.
+
+Do not simply repoint to the old directory and lose new records.
+
+Capture the current authoritative state and perform a controlled, consistent reverse migration or recovery.
+
+Record all rollback actions.
+
+## 16. CSV acquisition directory relocation
+
+Reuse the existing Commission 13.2 implementation.
+
+The permanent TBMC/Get_CSV_Data timer and its persistent import journal are already implemented.
+
+Do not develop another CSV acquisition engine.
+
+### 16.1 Inventory actual paths
+
+Inspect:
+
+- csv_interface_config.
+- csv_import_journal.
+- Existing measurement-record tables.
+- Gateway Timer Script.
+- Shared project scripting library.
+- Parser profiles.
+- Equipment mapping profiles.
+- Existing file archive and rejected-file paths.
+- Diagnostic tag configurations.
+- Field connection worksheets.
+
+Search for absolute C:\TBMC\CSV references and any other effective CSV directory references.
+
+Identify which paths are configuration values and which are embedded in scripts.
+
+### 16.2 Pause acquisition
+
+Temporarily disable the permanent CSV timer.
+
+Verify no import worker is active.
+
+If incomplete journal records exist, preserve their recoverable state.
+
+Do not mark pending records complete or reset VERIFIED measurements.
+
+Record the previous timer configuration.
+
+### 16.3 Copy existing CSV infrastructure
+
+Use the same safe Robocopy procedure to copy the actual CSV directory hierarchy to the qualified data volume.
+
+Preserve:
+
+- Original vendor files.
+- Staged snapshots.
+- Archived files.
+- Rejected files.
+- Configuration files.
+- Synthetic fixtures.
+- Logs.
+- Hashes.
+- File timestamps.
+
+Verify relative file paths, counts, sizes and SHA-256 hashes.
+
+Do not delete the original directories.
+
+### 16.4 Reconfigure acquisition paths
+
+Use the existing authorized database configuration mechanism.
+
+Update active local filesystem paths to the new data root.
+
+Do not rewrite the original vendor source-path history retained for audit purposes.
+
+For existing journal records referencing archived files on C:, implement a verified path-resolution mapping or a separately recorded archive relocation.
+
+Preserve original file identity and audit associations.
+
+Do not reset file hashes or duplicate-prevention keys.
+
+Do not change configured UNC vendor source paths unless required by an approved existing share relocation.
+
+Where an SMB share already exists:
+
+- Preserve its share name.
+- Preserve authorized share and filesystem permissions.
+- Verify the new backing directory.
+- Update the share only during a safe cutover.
+
+If a future equipment share has not yet been commissioned, prepare its new D: backing directory without enabling anonymous or unauthorized access.
+
+### 16.5 Verify field equipment scope
+
+Confirm all eight existing source configurations remain present.
+
+| Room | Equipment |
+|---|---|
+| 801 | REB-01 |
+| 801 | RAM-01 |
+| 801 | FLE-01 |
+| 805 | IJM-01 |
+| 805 | REP-01 |
+| 805 | REP-02 |
+| 805 | REP-03 |
+| 815 | REP-01 |
+
+Keep actual physical CSV acquisition disabled until representative vendor files, export locations and final mappings are verified.
+
+### 16.6 Execute CSV migration tests
+
+Using the existing isolated commissioning configuration:
+
+1. Place a uniquely identified synthetic CSV in the new incoming directory.
+2. Enable only the isolated synthetic source.
+3. Restore the permanent Gateway timer.
+4. Verify automatic file detection.
+5. Verify snapshot staging on the new data volume.
+6. Verify parsing and journal creation.
+7. Verify historical writes to the commissioning historian.
+8. Verify latest-value tags.
+9. Verify successful archival on the new data volume.
+10. Replay the same file.
+11. Verify no duplicate historical measurement.
+12. Verify an existing pre-migration archived file remains accessible.
+
+Use InfluxDB-CSV-Test on PROD.
+
+Use the existing local DEV historian with an isolated synthetic namespace or equivalent test destination on DEV.
+
+Never route DEV tests to production InfluxDB.
+
+Restore all field sources to their previous disabled state.
+
+## 17. DEV local InfluxDB storage
+
+This section applies exclusively to the local InfluxDB instance on TBMC-DEV.
+
+The remote production InfluxDB server is outside the migration scope.
+
+### 17.1 Discover actual storage settings
+
+Inspect the existing InfluxDB service and wrapper configuration.
+
+Determine the effective:
+
+- InfluxDB version.
+- Engine path.
+- Bolt metadata path.
+- SQLite metadata path.
+- Configuration file.
+- Service account.
+- Bind address.
+- Organization.
+- Bucket names.
+- Authentication configuration.
+
+Inspect applicable settings:
+
+- INFLUXD_ENGINE_PATH
+- INFLUXD_BOLT_PATH
+- INFLUXD_SQLITE_PATH
+- INFLUXD_CONFIG_PATH
+
+Also inspect corresponding command-line arguments and configuration-file keys.
+
+Do not assume that changing an environment variable overrides an existing command-line argument.
+
+If all persistent InfluxDB data already resides on the qualified data volume, record PASS and skip relocation.
+
+### 17.2 Backup and baseline
+
+Use the existing authorized InfluxDB access method.
+
+Capture:
+
+- Organization IDs.
+- Bucket IDs.
+- Retention settings.
+- Representative historical queries.
+- Existing authentication and authorization configuration.
+- Supported native backup where available.
+- Effective service wrapper configuration.
+
+Retain credentials in protected local storage.
+
+### 17.3 Relocate local DEV InfluxDB
+
+Stop the DEV Ignition service and other local InfluxDB consumers.
+
+Stop the local InfluxDB service gracefully.
+
+Verify the database process has exited.
+
+Copy all persistent database components, including the engine directory, Bolt metadata, SQLite metadata and applicable associated files.
+
+Do not copy only the engine directory.
+
+Configure verified destination paths using the existing service configuration mechanism.
+
+Proposed destinations:
+
+```text
+<DataVolume>:\TBMC\InfluxDB\Engine
+<DataVolume>:\TBMC\InfluxDB\Metadata\influxd.bolt
+<DataVolume>:\TBMC\InfluxDB\Metadata\influxd.sqlite
+```
+
+Preserve the existing configuration, organization, buckets, tokens and service account.
+
+Do not rerun influx setup.
+
+Do not initialize a new database.
+
+Do not change the DEV loopback listener to a production-facing interface.
+
+Start InfluxDB and verify:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8086/health
+```
+
+Verify initialized state and authenticated bucket inventory.
+
+Confirm representative historical measurements remain available.
+
+Start DEV Ignition and verify local historian read/write operations.
+
+If validation fails, restore the original configuration using the same controlled rollback principles as MariaDB.
+
+## 18. Ignition backup storage
+
+Inspect existing Gateway scheduled backup configuration.
+
+Use the supported Gateway interface:
+
+Platform → System → Gateway Settings → Scheduled Backup Settings
+
+Configure the backup folder to:
+
+<DataRoot>\Backups\Ignition
+
+Preserve an existing approved backup schedule and retention policy.
+
+If no approved schedule exists, prepare a proposed daily schedule for owner review.
+
+Verify the Gateway service account can write to the new destination.
+
+Generate a fresh native Gateway backup.
+
+Verify:
+
+- File creation.
+- Archive integrity.
+- File size.
+- SHA-256 hash.
+- Restricted permissions.
+
+Do not restore the backup over the running Gateway as a verification method.
+
+Preserve existing external backup replication or enterprise backup integrations.
+
+Do not treat same-server backup staging as the sole backup solution.
+
+## 19. MariaDB backup storage
+
+Inspect existing database backup scripts, services and scheduled tasks.
+
+Update existing approved backup destinations to:
+
+<DataRoot>\Backups\MariaDB
+
+Reuse the established authorized credential mechanism.
+
+Do not embed credentials in scheduled-task arguments or scripts.
+
+Execute the existing backup procedure against the corrected destination.
+
+Verify backup completion and integrity.
+
+Where an isolated restore procedure is already available, verify recoverability without overwriting the running database.
+
+If database backup privileges remain insufficient, record the exact requirement and preserve the verified cold recovery copy.
+
+Do not create a second competing backup scheduler.
+
+## 20. Report and application data review
+
+Inspect actual filesystem usage by:
+
+- Report generation.
+- PDF export.
+- Temporary report staging.
+- Gateway logs.
+- CSV processing.
+- Store and Forward.
+- Commissioning evidence.
+- Scheduled maintenance tasks.
+
+Move persistent file-based report archives or configurable staging directories where supported.
+
+Do not assume browser PDF downloads are stored on the server.
+
+Preserve existing report-cache tables within MariaDB.
+
+Do not relocate the complete Ignition installation, internal Gateway configuration database or Store and Forward cache without a documented supported procedure and demonstrated benefit.
+
+Leave internal Gateway directories in place if they are appropriately sized and functioning.
+
+## 21. Disk capacity monitoring
+
+Create a lightweight disk utilization check for the operating system and qualified data volumes.
+
+Reuse existing monitoring functionality where available.
+
+Use:
+
+```powershell
+Get-Volume |
+    Where-Object {$_.DriveLetter} |
+    Select-Object DriveLetter,
+    @{N='SizeGB';E={
+        [math]::Round($_.Size/1GB,2)
+    }},
+    @{N='FreeGB';E={
+        [math]::Round($_.SizeRemaining/1GB,2)
+    }},
+    @{N='UsedPercent';E={
+        if ($_.Size -gt 0) {
+            [math]::Round(
+                100*(1-$_.SizeRemaining/$_.Size),2
+            )
+        }
+    }}
+```
+
+Proposed monitoring thresholds:
+
+- Warning: 75% utilization.
+- High: 85% utilization.
+- Critical: 90% utilization.
+
+Expose disk utilization through the existing administrative diagnostic or monitoring framework if appropriate.
+
+Do not create operator-facing process alarms for routine infrastructure utilization without approval.
+
+Do not automatically delete CSV archives, database backups or operational data to recover free space.
+
+Document retention recommendations separately.
+
+## 22. PROD and DEV environment-specific configuration
+
+Define a storage configuration manifest for each environment.
+
+Include:
+
+- Environment identifier.
+- Data root.
+- MariaDB data directory.
+- MariaDB log directory.
+- CSV root.
+- Gateway backup directory.
+- Database backup directory.
+- Local InfluxDB data paths where applicable.
+- Verified disk identity.
+- Disk persistence classification.
+
+Use the existing configuration structure or a minimal environment-specific storage configuration resource.
+
+Do not hardcode D: into shared application scripts.
+
+PROD may use D: while DEV uses E: or remains on C: until a persistent data disk is provided.
+
+Prepare future application deployment resources so they respect the target environment's configured storage root.
+
+Do not perform the final PROD-to-DEV application synchronization during this commission.
+
+## 23. Functional regression verification
+
+Execute the following tests independently for PROD and DEV.
+
+| Test | Acceptance requirement |
+|---|---|
+| STOR-01 | Host identity verified |
+| STOR-02 | Disk inventory completed |
+| STOR-03 | Persistent data-volume identity established |
+| STOR-04 | Destination capacity verified |
+| STOR-05 | Original service configuration preserved |
+| STOR-06 | Recoverable Gateway backup available |
+| STOR-07 | Recoverable MariaDB baseline available |
+| STOR-08 | MariaDB migration file integrity verified |
+| STOR-09 | MariaDB starts using intended data directory |
+| STOR-10 | Original database schemas preserved |
+| STOR-11 | Contextual table inventory preserved |
+| STOR-12 | Quiesced baseline row counts reconciled |
+| STOR-13 | Database accounts and privileges preserved |
+| STOR-14 | IgnitionDB connection VALID |
+| STOR-15 | Ignition Gateway operational |
+| STOR-16 | Existing batch records accessible |
+| STOR-17 | Terminal lifecycle journal preserved |
+| STOR-18 | Existing audit associations preserved |
+| STOR-19 | Report preview operational |
+| STOR-20 | Browser PDF download operational |
+| STOR-21 | Existing MFCS connections preserved |
+| STOR-22 | Existing UNICORN connection baseline preserved |
+| STOR-23 | Production historian configuration unchanged |
+| STOR-24 | DEV local historian operational |
+| STOR-25 | CSV directory relocation verified |
+| STOR-26 | All eight CSV configurations preserved |
+| STOR-27 | Existing CSV archives accessible |
+| STOR-28 | Permanent CSV timer operational |
+| STOR-29 | Automatic ingestion from new directory verified |
+| STOR-30 | Original historian timestamps preserved |
+| STOR-31 | CSV duplicate prevention verified |
+| STOR-32 | Existing CSV journals preserved |
+| STOR-33 | Gateway backup writes to intended directory |
+| STOR-34 | Database backup staging verified |
+| STOR-35 | Service account permissions verified |
+| STOR-36 | Security configuration preserved |
+| STOR-37 | PROD and DEV storage roots remain independent |
+| STOR-38 | DEV isolation remains effective |
+| STOR-39 | Disk monitoring verified |
+| STOR-40 | Rollback procedure and change manifest completed |
+
+Mark tests NOT APPLICABLE where a component does not exist or relocation is unnecessary.
+
+If DEV has not yet received Commission 13.2 resources, classify DEV CSV migration as not currently applicable and prepare its target directory configuration for final synchronization.
+
+Do not silently mark unexecuted tests as passed.
+
+Compare against the actual pre-migration application baseline.
+
+Retain independently established pre-existing defects in the SAT gap register.
+
+## 24. Commission 13.2 restart recovery closure
+
+Commission 13.2 test CSV-22 remains open pending controlled Gateway restart and exactly-once recovery verification.
+
+Where a controlled Ignition restart is already required for storage migration, use that same maintenance window to complete CSV-22.
+
+Before stopping Ignition:
+
+1. Establish an isolated synthetic import.
+2. Capture its persistent recovery checkpoint.
+3. Verify its test historian destination.
+4. Record the exact expected measurement count.
+
+Following restart:
+
+1. Verify the permanent CSV timer resumes.
+2. Verify the existing journal state is recovered.
+3. Verify the pending synthetic measurement is completed.
+4. Verify exactly one logical measurement exists.
+5. Verify historian readback.
+6. Verify no duplicate historical point or journal record.
+7. Verify archive completion.
+
+Do not interrupt an actual physical equipment CSV import for this test.
+
+Update the Commission 13.2 acceptance matrix and SAT gap register only after actual successful verification.
+
+Do not schedule an additional Gateway restart solely for CSV-22 if the required controlled restart can be incorporated into Commission 14.
+
+## 25. DEV isolation regression
+
+After DEV storage changes, verify:
+
+- Local MariaDB remains local.
+- Local InfluxDB remains local.
+- Existing simulated OPC interfaces remain operational.
+- DEV cannot connect to production equipment endpoints.
+- DEV cannot connect to production InfluxDB.
+- DEV credentials remain independent.
+- Existing approved remote administrative access remains functional.
+
+Reuse Commission 08 and 08.1 isolation verification procedures.
+
+Do not weaken firewall policies to simplify database migration.
+
+## 26. Original storage retention
+
+Retain original database and CSV directories until migration acceptance and rollback disposition are approved.
+
+Clearly identify original directories as retained rollback copies.
+
+Prevent any service or acquisition engine from continuing to use those copies unintentionally.
+
+Record:
+
+- Original location.
+- Retained size.
+- Migration timestamp.
+- Current authoritative location.
+- Rollback eligibility.
+- Proposed cleanup condition.
+
+Do not delete the original directories during Commission 14.
+
+Any post-migration application writes must be considered before treating an old database directory as a valid rollback source.
+
+Report both current actual free space and projected free space after approved rollback-copy cleanup.
+
+## 27. Documentation updates
+
+Prepare draft as-built updates to the Digital Design Specification.
+
+Update applicable sections:
+
+### Server hardware — SER-07
+
+Record actual installed:
+
+- Disk count.
+- Disk capacity.
+- Storage type.
+- Drive letters.
+- Persistent storage assignment.
+
+### Contextual database — Section 7.5.2
+
+Record:
+
+- Actual MariaDB server.
+- Database version.
+- Schema.
+- Data directory.
+- Log directory.
+- Backup staging location.
+- Service identity reference.
+
+### Historian — Section 7.5.1
+
+Record:
+
+- PROD remote InfluxDB endpoint.
+- DEV local InfluxDB endpoint.
+- Environment separation.
+- Actual DEV data storage location.
+
+### CSV equipment interface
+
+Record:
+
+- Central CSV data root.
+- Incoming directory structure.
+- Staging and archive directories.
+- Journal recovery.
+- File retention requirements.
+- Environment-specific source configuration.
+
+### Backup and recovery
+
+Record:
+
+- Gateway backup destination.
+- Database backup destination.
+- External backup dependencies.
+- Restore procedure.
+- Storage recovery procedure.
+
+Do not describe proposed changes as implemented unless verified.
+
+## 28. Required deliverables
+
+Create:
+
+TBMC-COM14-Storage-Architecture-Review.zip
+
+Include:
+
+- 00-Execution-Summary.md
+- 01-PROD-Disk-Inventory.csv
+- 02-DEV-Disk-Inventory.csv
+- 03-Disk-Persistence-Verification.md
+- 04-Before-After-Storage-Architecture.md
+- 05-MariaDB-Migration-Evidence.md
+- 06-CSV-Storage-Migration.md
+- 07-DEV-InfluxDB-Storage-Migration.md
+- 08-Backup-Storage-Configuration.md
+- 09-Service-and-Permission-Verification.md
+- 10-Disk-Capacity-Assessment.csv
+- 11-PROD-Test-Results.csv
+- 12-DEV-Test-Results.csv
+- 13-Commission-13.2-Recovery-Retest.md
+- 14-Updated-SAT-Gap-Register.csv
+- 15-Environment-Storage-Manifest.json
+- 16-DS-As-Built-Updates.md
+- 17-Rollback-Instructions.md
+- 18-Retained-Original-Data-Register.csv
+- 19-Outstanding-Actions.md
+- COM14-Execution-State.json
+
+Include reusable scripts under deployment/ and supporting evidence under evidence/.
+
+Exclude credentials, authentication tokens, private keys, unrestricted database copies and sensitive operational records.
+
+Retain protected backups locally and reference their locations in the review package.
+
+## 29. Acceptance criteria
+
+PROD acceptance requires:
+
+- Actual storage architecture established.
+- Secondary disk persistence verified.
+- MariaDB relocated where appropriate.
+- Existing contextual database preserved.
+- CSV infrastructure relocated where appropriate.
+- Backup staging corrected.
+- Existing application functionality preserved.
+- Actual regression tests executed.
+- Original data retained for controlled rollback disposition.
+
+DEV acceptance requires:
+
+- Actual disk configuration established.
+- Azure temporary storage excluded.
+- Local MariaDB relocated where appropriate.
+- Local InfluxDB relocated where appropriate.
+- Future CSV directories prepared.
+- Environment-specific storage configuration recorded.
+- Existing simulation and network isolation preserved.
+
+If DEV has no suitable persistent data disk, complete all independent DEV investigation and preparation. Identify the exact additional disk capacity and configuration required.
+
+Do not classify an unavailable persistent DEV disk as a failure of the PROD migration.
+
+## 30. Mandatory execution directive
+
+Execute Commission 14 now.
+
+Do not stop after disk discovery.
+
+Do not stop after locating the MariaDB configuration file.
+
+Do not stop after preparing migration scripts.
+
+Execute all safe, authorized migrations and functional tests.
+
+Resolve routine permission, configuration, service-path and scripting problems using the existing authorized methods.
+
+If a genuine barrier prevents one migration, isolate that migration and complete all independent work.
+
+Genuine barriers include:
+
+- No suitable persistent data volume.
+- Insufficient destination capacity.
+- Unavailable required administrative access.
+- No safe maintenance window for a disruptive cutover.
+- Inability to establish a recoverable database baseline.
+- Required billable Azure infrastructure changes.
+- Unsupported storage configuration.
+
+For each genuine barrier, report the exact failing step, attempted resolution and minimum assistance required.
+
+Do not ask for confirmation merely to execute an already authorized, non-disruptive task.
+
+The expected outcome is a corrected and verified storage architecture on both servers wherever existing infrastructure permits, with remaining physical or cloud infrastructure dependencies clearly identified.
