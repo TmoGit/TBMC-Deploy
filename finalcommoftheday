@@ -1,0 +1,193 @@
+# Commission 07A.1 — Harness Completion and Evidence Reconciliation
+
+Continue from the delivered TBMC-COM07A incremental SAT harness.
+
+The existing evidence index, original criterion register, resource fingerprints, checkpointing and archive structure are accepted.
+
+Do not rebuild them.
+
+## 1. Correct evidence applicability assessment
+
+The delivered runner defaults most criteria to EVIDENCE GAP through hardcoded classifications.
+
+Only three of the original 40 passing criteria were retained, while 36 were reclassified as evidence gaps.
+
+Replace this approach with actual criterion-level evidence reconciliation.
+
+Use the existing 1,970 indexed evidence records and 824 resource fingerprints.
+
+Prioritize:
+
+- Original 40 passing criteria.
+- Original 11 failed criteria.
+- Subsequent commissioning evidence resolving those failures.
+- Latest effective production releases.
+
+For each criterion, decompose the acceptance requirement into its individual assertions where necessary.
+
+Associate existing evidence with each assertion.
+
+Preserve verified sub-assertions even when another portion of the criterion remains outstanding.
+
+Identify the exact missing assertion rather than issuing a generic instruction to repeat the complete criterion.
+
+Read relevant structured commissioning results before opening detailed evidence.
+
+Do not repeat already verified functionality.
+
+## 2. Complete change-impact logic
+
+The current resource grouping assigns resources to broad functional categories using filename matching.
+
+Implement explicit dependency relationships for relevant shared scripts, views, reports, named queries, UDTs, equipment configurations and supporting database structures.
+
+Compare prior tested versions with effective production versions.
+
+Invalidate only affected assertions.
+
+Do not assume a changed report, security or batch resource invalidates all unrelated criteria.
+
+Do not claim evidence applicability solely from the existence of a current resource fingerprint.
+
+## 3. Correct equipment readiness register
+
+Reconcile the existing 78-row register against the latest confirmed equipment commissioning records.
+
+Exclude internal application objects from the physical equipment count.
+
+Distinguish workstations, shared servers and physical instruments.
+
+Resolve duplicate and unmatched equipment records.
+
+Apply the latest confirmed MFCS and UNICORN mappings, customer IP corrections and COM14 CSV configurations.
+
+Preserve earlier unresolved identity discrepancies only where they remain genuinely unresolved.
+
+Do not repeat device discovery or access restricted equipment.
+
+## 4. Complete CSV regression integration
+
+Recover the original 46-test CSV regression register and subsequent COM14 evidence.
+
+Determine the actual remaining shared engine failures.
+
+Reuse applicable passing results.
+
+Execute only unresolved applicable offline or isolated regression checks.
+
+Include CSV-22 controlled recovery verification where safely supported.
+
+Do not inject files into active production ingestion directories.
+
+Keep the eight physical CSV interfaces separate from shared engine development readiness.
+
+## 5. Correct the report regression fixture
+
+The existing fixture failed because logBatchControlAction received an unsupported setupBatchId argument.
+
+Reconcile the fixture against the effective implementation.
+
+Determine whether the mismatch is fixture-only or also exists in an actual production call site.
+
+Repair the fixture without changing production behavior merely to satisfy the test.
+
+Execute the intended report-cache selection assertion.
+
+## 6. Investigate two reported production gaps
+
+SAT-019/2:
+
+- Determine whether the Batch Report updateData KeyError for parameters remains applicable to the current release.
+- Reconcile the existing report correction and PDF preview evidence.
+- Perform targeted verification using existing completed authorized TEST records.
+- Identify the precise remaining defect, if any.
+
+SAT-023/1:
+
+- Verify the effective production inactivity policy against the approved 15-minute requirement.
+- Perform one dedicated passive session-expiration observation.
+- Capture the actual logout time and trigger.
+- Determine whether a configuration or application correction is required.
+
+Do not reopen the complete reporting or security workstreams.
+
+## 7. Complete actual automated execution
+
+Integrate the existing successful commissioning scripts into the runner.
+
+The current full mode creates pending records and requires manually supplied receipts. This is not sufficient.
+
+Implement actual automated adapters for eligible:
+
+- Gateway and configuration readbacks.
+- OPC and tag verification.
+- Perspective navigation.
+- Screenshot capture.
+- SQL and audit verification.
+- Historian readback.
+- Trend verification.
+- Native report generation and inspection.
+- CSV regression.
+- Existing authorized application workflow tests.
+
+Reuse working scripts from previous commissions.
+
+Do not recreate working test tools.
+
+Implement automated dispatch, assertions, evidence collection and result recording.
+
+Reserve manual receipts for genuinely manual or witnessed activities.
+
+The equipment mode shall execute applicable equipment-specific verification, not merely filter a checklist.
+
+The incremental mode shall execute only eligible unresolved or changed assertions.
+
+Demonstrate adapter functionality using a small representative set of authorized read-only checks.
+
+Do not execute a comprehensive production SAT.
+
+## 8. Reporting corrections
+
+Generate the executive report dynamically from current results.
+
+Remove hardcoded findings and fixed validation assumptions that prevent subsequent results from being reflected accurately.
+
+Distinguish fixture failures from production defects.
+
+Ensure fresh observations update the effective engineering disposition without overwriting historical results.
+
+Provide a concise exception-based report.
+
+## 9. Production safeguards
+
+No production application remediation is authorized by this commission.
+
+No service restarts, physical control, unrestricted state-changing tests, security changes or InfluxDB modifications.
+
+Preserve all existing workstation access restrictions.
+
+Defer unsafe tests with exact prerequisites.
+
+## 10. Completion
+
+Deliver an updated 07A.1 review package containing:
+
+- Updated executable harness.
+- Reconciled 99-criterion register.
+- Assertion-level evidence applicability register.
+- Corrected equipment readiness register.
+- CSV shared engine gap register.
+- Demonstrated automated adapter execution.
+- Confirmed remaining application development defects.
+- Confirmed remaining equipment dependencies.
+- Exact incremental and final execution commands.
+
+Do not repeat the original indexing exercise.
+
+Do not return another report consisting primarily of generic evidence gaps.
+
+Do not conduct the final clean SAT.
+
+The objective is to establish which development work actually remains and to provide a functioning automated execution engine for the remainder of the project.
+
+END OF COMMISSION 07A.1
