@@ -1,0 +1,1711 @@
+# TBMC Commission 07A.2 — Consolidated Application Verification, Remediation and Development Closeout
+
+**Revision:** 00  
+**Owner:** Acropolis Engineers  
+**Target:** TBMC Production — TP-IGN01, 172.16.81.201  
+**Predecessors:** Commission 07A and 07A.1  
+**Execution mode:** Continuous execution, targeted remediation, controlled publication and verification  
+**Reporting:** One consolidated final closeout package
+
+---
+
+## 1. Commission objective
+
+Complete the remaining independently executable application development and verification activities necessary to transition the TBMC project primarily into equipment integration and final SAT preparation.
+
+The owner expects that remaining project activities following this commission should predominantly consist of:
+
+- Physical equipment availability.
+- Vendor OPC UA configuration.
+- Workstation access and certificate configuration.
+- OPC UA source mapping.
+- Equipment-specific CSV interface integration.
+- Verification of newly integrated equipment.
+- Final customer witnessing and acceptance.
+- Permanent licensing and project turnover.
+
+Determine whether any remaining application development deficiencies prevent that transition.
+
+Resolve confirmed application deficiencies within the authorized execution scope.
+
+Do not simply produce another development gap assessment.
+
+Use the current effective production application as the engineering baseline.
+
+The ultimate objective is zero confirmed unresolved application development defects, not zero outstanding formal SAT activities.
+
+---
+
+## 2. Continuous execution requirement
+
+This commission shall execute as a single continuous work order.
+
+The activities described below are internal execution sequences, not independently released commissions.
+
+Do not:
+
+- Stop after each workstream and request authorization to proceed with the next.
+- Generate separate intermediate commission packages.
+- Repeatedly request approval for previously authorized activities.
+- Return another investigation-only report when a confirmed defect can be corrected.
+- Require all physical equipment to be connected before executing independent application tests.
+- Conduct the complete final SAT.
+- Rebuild previously delivered automation infrastructure unnecessarily.
+
+Execute the following continuously:
+
+1. Recover applicable existing evidence.
+2. Establish the effective production baseline.
+3. Establish authorized isolated testing resources.
+4. Execute targeted verification.
+5. Correct demonstrated application defects.
+6. Selectively publish authorized corrections.
+7. Execute affected regression tests.
+8. Reconcile resulting SAT dispositions.
+9. Update the reusable automation harness.
+10. Update the SAT protocol and Design Specification review.
+11. Generate one consolidated closeout report and evidence package.
+
+If an individual activity encounters an unavailable prerequisite, record the precise dependency and continue all independent activities.
+
+Only suspend affected production changes when safety, authorization, integrity or operational dependencies genuinely require it.
+
+Do not suspend the entire commission because a single activity cannot proceed.
+
+---
+
+## 3. Execution efficiency and token conservation
+
+Reuse the existing Commission 07A.1 harness, evidence registry, assertion register, resource fingerprints, execution checkpoints and previously developed automation adapters.
+
+Do not repeat the original evidence indexing exercise.
+
+Prefer deterministic scripts and machine-readable processing over repeated LLM interpretation.
+
+Use existing test scripts wherever possible.
+
+Mandatory execution efficiency requirements:
+
+- Read relevant structured evidence before lengthy narratives.
+- Reuse applicable previous PASS results.
+- Do not repeat unaffected production verification.
+- Consolidate related assertions into shared test workflows.
+- Reuse test records across applicable SAT criteria.
+- Capture evidence once and reference it from multiple applicable criteria.
+- Execute independent offline tests in parallel where appropriate.
+- Batch compatible read-only SQL, Gateway and historian queries.
+- Avoid repeated authentication and environment discovery.
+- Use bounded execution timeouts.
+- Allow one retry for transient failures when safe.
+- Do not retry deterministic failures without correcting their cause.
+- Do not poll unavailable physical equipment repeatedly.
+- Maintain persistent execution checkpoints.
+- Resume from the last valid checkpoint if interrupted.
+- Keep routine console output concise and exception-focused.
+
+Implement one continuous orchestration entry point that executes the commission from beginning to end.
+
+Use the existing harness implementation and interpreter.
+
+Do not create a separate automation framework.
+
+Where an existing adapter is incomplete, extend only the functionality necessary to execute the targeted verification.
+
+Provide the actual tested invocation command at closeout.
+
+---
+
+## 4. Governing sources and evidence baseline
+
+Locate and use the actual latest retained versions of:
+
+- TBMC_SAT_Protocol_Rev02_DRAFT.docx.
+- TBMC_SAT_Rev02_ESE_Progress_Reconciled_2026-12-11.docx.
+- TBMC_SAT_ESE_Evidence_Ledger_Reconciled.csv.
+- Digital Design Specification_TBMC_CO1 8_13_26 Final.docx.
+- Latest ESE tracked DS review.
+- Original FAT protocol and available executed FAT evidence.
+- Commission 07 automated SAT master directive.
+- Commission 07A implementation.
+- Commission 07A.1 implementation and review package.
+- Latest production deployment and commissioning evidence.
+- Current deficiency register.
+- Current equipment and interface registers.
+- Latest applicable security and CSV regression evidence.
+
+Preserve the actual original SAT criteria and acceptance wording.
+
+Do not rely exclusively on this commission's abbreviated descriptions of individual criteria.
+
+Use SAT-TBMC-001 Rev. 02 as the governing criterion index unless a later controlled revision is available and approved.
+
+The reconciled ESE engineering baseline is:
+
+| Result | Count |
+|---|---:|
+| PASS | 42 |
+| FAIL | 9 |
+| BLOCKED | 10 |
+| DEFERRED | 38 |
+| Total | 99 |
+
+The previous engineering analysis identified up to 33 additional criteria potentially addressable through targeted verification and remediation.
+
+These are conditional closure opportunities, not predetermined PASS results.
+
+Preserve the original historical SAT results and every subsequent test attempt.
+
+Do not overwrite prior failures.
+
+---
+
+## 5. Production safeguards and execution authority
+
+The submitted commission constitutes owner direction to proceed continuously with non-disruptive verification, bounded engineering corrections and selective application publication within the established authorized scope.
+
+It does not waive TBMC site restrictions or authorize unrestricted production mutation.
+
+Use approved access mechanisms, protected credentials and existing test resources.
+
+The following activities are permitted within established authorization:
+
+- Read-only production configuration inspection.
+- Authorized Gateway and Designer access.
+- Read-only production database queries.
+- Read-only historian verification.
+- Authenticated Perspective testing.
+- Existing offline and isolated regression fixtures.
+- Development of targeted application corrections.
+- Selective publication of validated corrections following required dependency checks, backups and applicable deployment clearance.
+
+State-changing tests require verified acquisition-safe test resources and appropriate authorization.
+
+Do not:
+
+- Issue physical equipment commands.
+- Write OPC process values or setpoints.
+- Start or stop physical instruments.
+- Interrupt live batches.
+- Deliberately disconnect production OPC connections.
+- Disable the production historian connection.
+- Inject synthetic measurements into production historical storage.
+- Inject test CSV files into active production ingestion directories.
+- Change production InfluxDB configuration, tokens or grants.
+- Modify approved process alarm limits.
+- Modify approved role permissions simply to pass a test.
+- Access restricted UNICORN equipment.
+- Automatically release newly created production equipment claims.
+- Delete historical batch, audit or claim records.
+- Restart production services solely to obtain test evidence.
+- Restore a Gateway backup over an operational production or DEV Gateway.
+
+Preserve the existing restriction concerning Unicorn-2 and the customer-directed IP address reconciliation.
+
+Do not assume corrected equipment addresses remove existing client access restrictions.
+
+### 5.1 Isolated testing
+
+Reuse existing authorized isolated fixtures and synthetic equipment where available.
+
+Verify isolation before executing any mutation.
+
+Where necessary, use the existing separate DEV environment for disruptive recovery or failure-injection exercises.
+
+Do not establish another DEV Gateway on production.
+
+Do not make DEV availability a blanket prerequisite for completing unrelated production verification.
+
+### 5.2 Authorization exceptions
+
+At the beginning of execution, identify any genuinely required additional permissions, maintenance windows, isolated storage or test resources.
+
+Consolidate these into one request if owner intervention is necessary.
+
+Continue all unblocked activities without waiting.
+
+Do not silently treat this commission as authorization for client-controlled actions.
+
+---
+
+## 6. Initial baseline reconciliation
+
+Perform one bounded assessment of the effective production release.
+
+Capture:
+
+- Gateway identity and software version.
+- Installed module versions.
+- License state.
+- Effective production project resources.
+- Current native configuration fingerprints.
+- Existing database schema.
+- Existing terminal-operation journal.
+- Current batch and equipment claim state.
+- Current production OPC connection state.
+- Existing historian provider configuration.
+- Effective security configuration.
+- Current CSV engine and interface configuration.
+- Latest applicable publication records.
+
+Compare the effective production configuration against the 07A.1 evidence baseline.
+
+Identify only meaningful changes affecting targeted tests.
+
+Reuse existing configuration exports and manifests wherever sufficient.
+
+Do not recreate a comprehensive infrastructure inventory.
+
+Recover the latest publication status of Commission 06Q.4 and subsequent batch lifecycle corrections.
+
+Distinguish:
+
+- Candidate developed.
+- Candidate fixture tested.
+- Production resources published.
+- Runtime behavior verified.
+
+Do not assume successful implementation from a development archive alone.
+
+---
+
+## 7. Prepare shared test resources
+
+Prepare one coordinated test strategy capable of supporting multiple SAT criteria.
+
+Reuse approved FAT test procedures and previously established commissioning resources.
+
+The shared resources should include, where authorized and safely available:
+
+- Acquisition-safe synthetic equipment identities.
+- Two commissioning batch instances selecting the same synthetic equipment.
+- Two or more authenticated Perspective sessions.
+- Representative approved User/Operator and Supervisor identities.
+- Public or unauthenticated session where applicable.
+- Existing completed TEST records.
+- Disposable historian storage and an independent test connection.
+- Synthetic alarm fixtures.
+- Representative CSV test files.
+- Existing MariaDB and lifecycle regression fixtures.
+
+Use a unique commission run identifier for all newly generated test records.
+
+Separate synthetic data from actual equipment measurements.
+
+Record before-state configuration and database dependencies.
+
+Do not create unnecessary duplicate fixtures.
+
+A failed or unavailable isolated resource shall block only the affected tests.
+
+---
+
+## 8. Historian verification and controlled recovery
+
+Address:
+
+- SAT-010/1.
+- SAT-010/2.
+- SAT-011/1.
+- SAT-011/2.
+- SAT-011/3.
+
+Repeat the applicable SAT-010/3 cleanup assertion after any newly executed isolated historian test.
+
+### 8.1 Reuse existing production historian evidence
+
+Preserve the applicable previous verification of:
+
+- Five commissioned MFCS bioreactors.
+- 64 historical process series.
+- 79 historical trend paths.
+- Five-second evaluation configuration.
+- Sixty-second configured maximum sample age.
+- Fifteen-minute default trend window.
+- Valid zero values.
+- Constant process values.
+- Previously verified Good historical samples.
+
+Do not repeat the entire 64-series or 79-trend assessment unless subsequent changes affect those results.
+
+### 8.2 Disposable historian path
+
+Establish or reuse an approved isolated Kymera test path.
+
+The test shall use actual Ignition/Kymera-originated samples.
+
+Do not substitute direct InfluxDB writes for proof of Kymera acquisition.
+
+The previous attempt to create disposable storage returned HTTP 401.
+
+Do not repeatedly attempt bucket creation using the existing production integration credential.
+
+Use previously provisioned isolated storage, an authorized administrator-provisioned test environment or the existing DEV environment.
+
+Verify that the test path is independent of production acquisition before any interruption or sample generation.
+
+If no authorized isolated test path exists, record the exact provisioning requirement and continue other work.
+
+### 8.3 Known-value acquisition and chart verification
+
+Generate at least three distinct known numeric values through the isolated Gateway test tag.
+
+Record:
+
+- Input value.
+- Input timestamp.
+- Input quality.
+- Configured sampling behavior.
+- Actual stored value.
+- Stored timestamp.
+- Stored quality where supported.
+- Query result.
+- Chart representation.
+
+Query the actual historical interval through Ignition.
+
+Verify the retrieved values, ordering, quality and timestamps against the recorded inputs.
+
+Capture the actual rendered chart.
+
+Account for configured sampling, deadband and maximum sample-age behavior.
+
+### 8.4 Controlled interruption and recovery
+
+Interrupt only the isolated test connection.
+
+Do not interrupt a shared historian provider or production connection.
+
+Generate additional known samples while the test connection is unavailable.
+
+Record installed module buffering settings and actual diagnostics.
+
+Restore only the test connection.
+
+Verify:
+
+- Expected sample recovery.
+- Recovery latency.
+- Correct value ordering.
+- Correct timestamps.
+- Duplicate handling.
+- Actual configured buffering behavior.
+- Any designed loss.
+- Absence of unexplained quarantine or missing records.
+
+Reconcile expected versus actual samples.
+
+Capture the complete sequence using automated evidence collection.
+
+Restore and verify all isolated test resources.
+
+### 8.5 Time synchronization
+
+Execute one coordinated cross-system time comparison.
+
+Include:
+
+- Windows system clock and timezone.
+- Ignition Gateway clock.
+- MariaDB server and session clock conventions.
+- Historian stored timestamps.
+- OPC source/server timestamps where authorized and available.
+- Perspective trend display.
+- Batch report timestamps.
+- Audit trail timestamps.
+
+Record common reference time, UTC values, site-local values, timezone offsets and measurement uncertainty.
+
+Distinguish actual clock skew from timezone formatting.
+
+Investigate the previously reported historical report time display offset.
+
+Correct a demonstrated application formatting defect where authorized.
+
+Do not alter system clocks or stored historical timestamps merely to align displays.
+
+The previous Windows domain measurement of approximately 0.40 ms may be reused as historical evidence.
+
+Obtain the approved time tolerance from the governing project sources.
+
+If no approved tolerance exists, report actual measured skew and propose a justified tolerance for approval.
+
+Do not claim quantitative acceptance against an invented tolerance.
+
+### 8.6 Historian authorization scope
+
+SAT-008/2 shall not be treated as an application development failure.
+
+Functional InfluxDB authentication, metadata access, historization and retrieval have been demonstrated.
+
+Complete authorization-scope verification if authorized administrator metadata is readily available.
+
+Otherwise retain final least-privilege verification and approved configuration review as a planned deferral.
+
+Do not modify production historian permissions.
+
+---
+
+## 9. Batch lifecycle and equipment claim verification
+
+Address:
+
+- SAT-014/1–3.
+- SAT-015/2–3.
+- SAT-016/3.
+- SAT-025/1.
+- Applicable portions of SAT-020/1 and SAT-020/3.
+- Supplemental CSV-39 and CSV-40.
+
+Reuse the successful original FAT procedures and existing 06Q.4 recovery fixtures.
+
+These tests do not require a complete suite of connected physical equipment.
+
+### 9.1 Production implementation verification
+
+Confirm effective publication status of:
+
+- BatchTerminal.
+- BatchLoad.
+- BatchAudit.
+- BatchEquipmentClaims.
+- BatchCard resources.
+- Abort confirmation resources.
+- Complete confirmation resources.
+- Timer and acquisition handling.
+- Report-cache handling.
+- Terminal-operation journal schema.
+
+Verify journal Unicode compatibility, runtime UID constraints and expected application access where applicable.
+
+Do not repeat the previously authorized nine-row orphaned claim reconciliation.
+
+If corrective resources remain undeployed, determine whether they satisfy current dependency and release requirements.
+
+Correct any demonstrated candidate defect and selectively publish only under the established authorization and safety gates.
+
+### 9.2 Batch loading and competing claims
+
+Using approved synthetic equipment, load two commissioning batch instances selecting the same equipment.
+
+Verify the approved LOADED behavior.
+
+Record initial associations, runtime UIDs and claim records.
+
+Confirm no premature physical command or acquisition.
+
+Start the first batch using the actual application workflow.
+
+Attempt the competing claim or Start from the second batch.
+
+Verify:
+
+- First-start claim ownership.
+- Correct conflict detection.
+- Prevention of simultaneous acquisition.
+- Correct UI feedback.
+- Correct persisted claim state.
+- Correct audit behavior.
+
+Repeat applicable actions or refresh from a second authenticated session.
+
+Confirm no duplicate or stale claim ownership.
+
+Verify UI and SQL agreement.
+
+Do not replace actual end-to-end application tests with direct SQL inserts and call the workflow passed.
+
+### 9.3 Normal terminal lifecycle
+
+Using the same shared test resources where practical, execute the approved transitions required by the SAT and DS.
+
+Include applicable:
+
+- Load.
+- Start.
+- Hold.
+- Resume.
+- Complete.
+- Abort.
+- Archive.
+
+Use separate runtime executions where terminal-state behavior requires it.
+
+Verify:
+
+- Correct state transitions.
+- Correct timer progression.
+- Timer stop and reset.
+- Acquisition termination.
+- Immutable runtime UID.
+- Correct audit action.
+- Correct claim ownership and release.
+- Appropriate report-cache identity.
+- Appropriate journal completion.
+
+Specifically verify that Abort does not incorrectly produce Complete state or a COMPLETE audit event.
+
+### 9.4 Invalid and repeated actions
+
+Execute approved negative cases using isolated resources.
+
+Include:
+
+- Duplicate Start.
+- Competing Start.
+- Repeated terminal action.
+- Conflicting Abort and Complete requests.
+- Stale confirmation.
+- Invalid transition.
+- Session refresh.
+- Reconnect.
+- Archive attempts from disallowed states.
+
+Use the approved transition matrix.
+
+Where policy is unresolved, record the exact policy question rather than inventing a transition rule.
+
+Verify that rejected operations do not modify protected records or another execution's claims.
+
+### 9.5 Journal recovery and dependency failures
+
+Reuse the existing MariaDB fixture and recovery regression tests.
+
+Establish actual runtime reconciliation where safely supported by isolated test resources.
+
+Verify recovery from:
+
+- Pending journal operation.
+- Partial application operation.
+- Audit failure.
+- Claim-release failure.
+- Incomplete tag writes.
+- Interrupted request.
+- Concurrent or repeated requests.
+
+Perform deliberate dependency failure injection only in an independently isolated environment.
+
+Do not disrupt production SQL, OPC or historian dependencies.
+
+Confirm that recovery is durable and idempotent.
+
+Equipment claims shall not become available to another execution while associated acquisition remains active or incompletely terminated.
+
+Verify no duplicate successful audit events or cross-run record reassignment.
+
+### 9.6 Correct demonstrated defects
+
+If targeted testing confirms an application defect:
+
+1. Identify the precise effective production resource.
+2. Capture reproducible expected-versus-actual evidence.
+3. Develop the smallest appropriate correction.
+4. Execute relevant isolated regression tests.
+5. Verify deployment dependencies.
+6. Capture protected native rollback resources.
+7. Selectively publish under the applicable authorization.
+8. Retest the failed assertion and affected dependencies.
+
+Continue through the remaining commission without generating a separate workstream closeout.
+
+---
+
+## 10. Reporting correction and verification
+
+Address:
+
+- SAT-019/1–2.
+- SAT-020/1.
+- SAT-020/3.
+- Supplemental CSV-41.
+- Associated audit and historian assertions.
+
+### 10.1 Report parameter-contract issue
+
+Commission 07A.1 identified a failing report parameter-contract check involving direct access to a required `parameters` key.
+
+Historical Gateway logs also contain the corresponding KeyError.
+
+Determine whether the failure occurs in an actual supported runtime invocation, an unsupported invocation or the regression fixture.
+
+Inspect:
+
+- Effective Batch Report definition.
+- Report updateData script.
+- Actual native report invocation.
+- Perspective Report Viewer inputs.
+- Report parameters and defaults.
+- Related named queries.
+- Report-cache selection.
+- Actual caller contracts.
+
+Correct the verified source of the mismatch.
+
+Do not merely suppress the exception or return an empty report.
+
+Required parameters shall be validated explicitly.
+
+Missing or invalid parameters shall generate appropriate controlled feedback.
+
+Preserve the previously verified Perspective report-preview correction.
+
+### 10.2 Populated runtime-specific reports
+
+Reuse the authorized batch workflow records created earlier in this commission.
+
+Where necessary, use the approved isolated historian fixture to provide known report data.
+
+Do not inject synthetic values into production equipment history.
+
+Generate reports for separate runtime executions sharing the same saved batch name.
+
+Verify:
+
+- Distinct immutable runtime UIDs.
+- Correct saved batch identity.
+- Correct equipment associations.
+- Correct execution interval.
+- Actual populated CPP values.
+- Correct engineering units.
+- Correct timestamps.
+- Correct audit attribution.
+- Correct terminal disposition.
+- Correct report-cache association.
+- No cross-run data contamination.
+
+Generate actual native PDFs.
+
+Verify actual Perspective preview rendering.
+
+Download the reports through the application where authorized.
+
+Compare report contents to the source records and historical interval.
+
+### 10.3 Repeated report generation and permissions
+
+Repeat report generation for the same execution.
+
+Verify stable execution identity, cache behavior and appropriate access restrictions.
+
+Execute applicable authorized and unauthorized role cases.
+
+Confirm no unintended duplicate cache records or reassignment of another execution's data.
+
+Do not repeat already verified native PDF selection tests unless relevant changes affect them.
+
+### 10.4 Reporting requirement reconciliation
+
+Compare the effective reporting implementation against the original FAT, DS and approved change orders.
+
+Distinguish legitimate superseding design changes from missing requirements.
+
+Do not modify the SAT acceptance wording solely to excuse an implementation discrepancy.
+
+Implement required corrections that are clearly authorized and supported by the governing requirements.
+
+Flag unresolved design decisions in the DS review and final consolidated report.
+
+Retain trial watermarks as a licensing dependency.
+
+---
+
+## 11. Alarm, security and audit verification
+
+Address:
+
+- SAT-017/1–2.
+- SAT-018/2.
+- SAT-022/1.
+- SAT-023/1.
+- SAT-024/1–2.
+- SAT-025/1–2.
+
+Reuse existing Commission 09 and FAT security/alarm evidence.
+
+Do not repeat the complete security assessment.
+
+### 11.1 Alarm configuration and FAT regression
+
+Recover the approved alarm register, original FAT scenarios and existing effective configuration.
+
+The known FAT scenarios include:
+
+- S801 Pressure.
+- S815 Temperature.
+- S805 Temperature.
+- S814 Base addition.
+
+Verify the exact original scenario requirements.
+
+Use authorized synthetic alarm fixtures to verify applicable shared alarm behavior.
+
+Do not simulate alarms using real production process tags.
+
+Do not generate actual external notifications or operational consequences.
+
+Verify applicable alarm activation, presentation, acknowledgement, attribution and return-to-normal behavior.
+
+Compare existing alarm definitions against approved limits, units and equipment mappings.
+
+Do not invent missing physical instrument identities or alarm thresholds.
+
+Defer remaining equipment-specific alarm mapping verification where actual source associations are unavailable.
+
+Do not claim that synthetic behavior establishes witnessed physical alarm acceptance.
+
+### 11.2 Identity and security matrix
+
+Recover the actual approved DS security matrix and subsequent authorized changes.
+
+Reuse applicable passing role/action evidence.
+
+Identify only missing, failed or affected assertions.
+
+Verify representative:
+
+- Public access.
+- User/Operator access.
+- Supervisor access.
+- Approved identity-provider integration.
+- Effective group/role mapping.
+- Login and logout.
+- Protected views.
+- Protected transactions.
+- Alarm acknowledgement.
+- Batch operations.
+- Report access.
+- Audit access.
+- Equipment configuration functions.
+
+Distinguish UI visibility from actual server-side enforcement.
+
+A hidden button does not establish transaction security.
+
+Use approved test identities and supported application paths.
+
+Do not bypass security mechanisms or fabricate authentication context.
+
+Do not create unauthorized identities or alter approved group mappings.
+
+Where an unauthorized operation succeeds, correct the relevant enforcement resource without weakening approved legitimate access.
+
+Retest both permitted and denied operations.
+
+### 11.3 Operator inactivity timeout
+
+The historical Operator test remained authenticated after 1,021 seconds.
+
+The later Supervisor observation recorded logout at approximately 905 seconds.
+
+The Supervisor observation does not independently resolve the Operator failure.
+
+Recover the effective approved inactivity policy, configured grace period and relevant session behavior.
+
+Execute one dedicated passive Operator observation.
+
+Record:
+
+- Successful initial authentication.
+- Last actual user interaction.
+- Configured timeout.
+- Configured grace period.
+- Actual authentication state.
+- Actual elapsed time to expiration.
+- Supporting audit evidence.
+- Expiration reason where observable.
+
+Do not generate activity in the timed session through automation polling or synthetic interaction.
+
+A page remaining visible does not establish that the session remains authenticated.
+
+Run independent commission activities while the dedicated session is idle.
+
+Do not suspend all execution during the observation period.
+
+If the Operator test fails:
+
+- Identify the exact activity-reset or session-handling mechanism.
+- Correct the confirmed cause.
+- Selectively publish the validated correction.
+- Repeat the Operator test.
+- Verify affected Supervisor behavior.
+
+Do not shorten the configured timeout merely to accelerate testing.
+
+### 11.4 Audit integrity
+
+Reuse the batch, alarm and security workflow observations.
+
+Correlate actual supported operations against:
+
+- Actor.
+- Action.
+- Timestamp.
+- Runtime UID.
+- Associated equipment or object.
+- Operation outcome.
+- Applicable rejected-action policy.
+
+Verify earlier audit records remain associated with their original executions.
+
+Confirm that repeated operations do not create misleading duplicate successful events.
+
+Distinguish fixture incompatibility from actual production logging defects.
+
+Do not rewrite historical audit records.
+
+---
+
+## 12. SCADA and configuration reconciliation
+
+Address:
+
+- SAT-003/2.
+- SAT-005/2.
+- SAT-006/3.
+- SAT-007/1–2.
+- SAT-009/3.
+- SAT-021/2–3.
+
+Execute one consolidated configuration and presentation assessment.
+
+### 12.1 Communication path assessment
+
+Reconcile all required communication paths against current authorized evidence.
+
+Use previously verified MFCS, SQL, historian and Gateway connection results.
+
+The applicable communication assessment permits unavailable paths to be identified with supporting evidence.
+
+Where the original acceptance criterion permits documented blocked paths, do not require every physical endpoint to be online to complete the assessment.
+
+Distinguish completion of the assessment from actual completion of all equipment integrations.
+
+Do not perform broad network scans or repeat workstation discovery.
+
+### 12.2 UDT and effective configuration
+
+Compare existing production UDTs and instance-level overrides against the approved migration baseline.
+
+Verify:
+
+- UDT inheritance.
+- Room-qualified equipment paths.
+- Metadata.
+- Source configuration.
+- Engineering units.
+- Parameter visibility.
+- Existing historian paths.
+- Applicable alarm configuration.
+
+Preserve the latest commissioned MFCS instance mappings.
+
+Exclude internal application objects from the physical equipment inventory.
+
+Do not repeatedly reopen previously resolved equipment identities.
+
+Where the authoritative migration baseline is unavailable, identify the exact missing source.
+
+### 12.3 Equipment and CPP metadata
+
+Verify every currently applicable configured equipment instance against available approved records.
+
+Distinguish:
+
+- Confirmed physical equipment.
+- Shared vendor workstation.
+- Shared OPC server.
+- SCADA instance.
+- Internal application object.
+- Unresolved equipment identity.
+
+Verify existing Key CPP selections, units, ranges and bindings.
+
+Do not invent missing approved CPP selections.
+
+Do not treat unapproved ranges as verified solely because the graphics display them.
+
+Retain equipment-specific outstanding mappings for progressive integration.
+
+### 12.4 Offline and invalid-source presentation
+
+Execute a consolidated runtime regression addressing the historical SAT-006/3 and SAT-021/3 failures.
+
+Verify applicable:
+
+- Valid nonzero readings.
+- Valid zero readings.
+- Bad-quality readings.
+- Good_NoData.
+- Disabled equipment integrations.
+- Disconnected source indications.
+- Instrument operating-state presentation.
+- Visible parameter bubbles.
+- Above-range and below-range indications.
+
+Use naturally available equipment conditions and approved isolated fixtures.
+
+Do not deliberately disconnect actual operating equipment.
+
+Preserve the owner-approved requirement that configured parameter bubbles remain visible even when data is unavailable.
+
+Verify that unavailable values do not appear as misleading healthy numeric readings.
+
+Use actual Perspective browser evidence.
+
+Do not substitute source-code inspection alone for rendered behavior.
+
+Where a confirmed regression exists, correct the smallest applicable shared resource and retest its affected dependencies.
+
+### 12.5 Current historian mapping
+
+Verify effective historian configuration for the applicable current equipment inventory.
+
+Reuse previous actual historical storage evidence for the five commissioned MFCS systems.
+
+Distinguish configured historical paths from demonstrated stored samples.
+
+Complete the current configuration assessment without waiting for every future equipment integration.
+
+Retain individual outstanding mappings and physical historical verification requirements in the equipment register.
+
+---
+
+## 13. CSV engine development closeout
+
+Recover the original 46-test CSV regression register and subsequent evidence.
+
+The historical result was:
+
+- 41 PASS.
+- 4 FAIL.
+- 1 BLOCKED.
+
+Preserve the original results.
+
+Reconcile the latest verified corrections.
+
+The remaining recorded items include:
+
+| Test | Required treatment |
+|---|---|
+| CSV-22 | Controlled actual Gateway startup recovery |
+| CSV-39 | Batch lifecycle regression |
+| CSV-40 | Terminal journal regression |
+| CSV-41 | Report parameter-contract regression |
+| CSV-42 | OPC UA connection dependency |
+
+Do not rerun the 41 previously passing cases unless affected shared resources changed.
+
+Reuse evidence from the batch lifecycle and report activities in this commission for CSV-39, CSV-40 and CSV-41.
+
+Do not develop duplicate tests.
+
+For CSV-22, retain the existing passing isolated persisted-point recovery fixture.
+
+Execute actual startup recovery only on an approved isolated Gateway or within a separately authorized maintenance window.
+
+Do not restart production simply to close the regression item.
+
+For CSV-42, preserve verified MFCS communications evidence and retain restricted or unavailable UNICORN connections as equipment dependencies.
+
+Do not classify an unavailable OPC endpoint as a defect in the CSV ingestion engine.
+
+### 13.1 Shared CSV engine readiness
+
+Determine whether any confirmed defect remains in the shared:
+
+- File discovery.
+- File stability handling.
+- Parsing.
+- Mapping.
+- Timestamp handling.
+- Duplicate prevention.
+- Replay.
+- Processing-state persistence.
+- Error handling.
+- Recovery.
+- Equipment attribution.
+- Historical acquisition logic.
+
+Use applicable previously passing evidence and targeted isolated regression.
+
+Correct any demonstrated shared engine defect within the authorized scope.
+
+### 13.2 Equipment-specific CSV interfaces
+
+Preserve the eight previously identified interface configurations, subject to the latest effective inventory:
+
+- Room 801 FLE-01.
+- Room 801 RAM-01.
+- Room 801 REB-01.
+- Room 805 REP-01.
+- Room 805 REP-02.
+- Room 805 REP-03.
+- Room 805 IJM-01.
+- Room 815 REP-01.
+
+Determine whether any actual representative vendor files have become available since 07A.1.
+
+If available, perform authorized offline format and mapping verification.
+
+Do not activate an unverified physical interface.
+
+Do not repeatedly investigate devices awaiting customer files.
+
+Classify those interfaces as equipment-specific integration dependencies where the shared engine is functioning.
+
+---
+
+## 14. Backup restoration and recovery
+
+Address SAT-026/2.
+
+Reuse the previously successful disposable MariaDB restoration evidence.
+
+Do not repeat the database restoration solely to duplicate that result.
+
+Locate an approved isolated Ignition Gateway restore target.
+
+Verify that the target:
+
+- Is not the operational production Gateway.
+- Is not an operational DEV instance that would be overwritten.
+- Cannot communicate with actual equipment.
+- Cannot write to production historical storage.
+- Cannot send external notifications.
+- Cannot modify production database records.
+
+Verify actual Gateway backup restoration where the required isolated environment is available.
+
+Capture:
+
+- Backup identity and hash.
+- Restore target identity.
+- Restoration outcome.
+- Project resource verification.
+- Relevant configuration verification.
+- Module compatibility.
+- Required smoke tests.
+- Isolation and cleanup evidence.
+
+Where an approved restore target does not exist, retain the exact controlled recovery dependency.
+
+Continue the remainder of the commission.
+
+---
+
+## 15. Progressive equipment verification
+
+Do not wait until all equipment is integrated before accumulating applicable equipment-specific evidence.
+
+Preserve existing passing equipment subresults.
+
+Support incremental verification for newly commissioned equipment through the existing harness.
+
+Relevant criteria include:
+
+- SAT-027/1–3.
+- SAT-028/1–3.
+- SAT-029/1–3.
+- SAT-033/2.
+
+Verify available equipment only within established authorized boundaries.
+
+Do not repeat the manual vendor-side workstation commissioning activities.
+
+The owner will continue manual VNC access, vendor OPC UA configuration and certificate resolution.
+
+The automated harness shall subsequently support:
+
+- Confirmed equipment identity.
+- OPC source mapping.
+- CSV source mapping.
+- Actual qualified values.
+- SCADA presentation.
+- Key CPP verification.
+- Historical acquisition.
+- Trend retrieval.
+- Equipment-specific report verification.
+
+Do not require all devices to be online simultaneously.
+
+Retain comprehensive coverage requirements where the acceptance criterion explicitly requires every applicable instrument or historical path.
+
+Do not promote a representative equipment pass to full equipment acceptance.
+
+Preserve SAT-030 witnessed equipment verification for coordinated customer-authorized testing.
+
+---
+
+## 16. Targeted correction and deployment controls
+
+Whenever a genuine application defect is identified during this commission, follow one consistent correction workflow.
+
+### 16.1 Defect confirmation
+
+Record:
+
+- Affected SAT criterion.
+- Expected behavior.
+- Actual observed behavior.
+- Effective production resource.
+- Reproduction steps.
+- Existing related deficiency.
+- Relevant prior correction.
+- Impacted dependencies.
+
+Distinguish:
+
+- Actual application failure.
+- Historical failure awaiting retest.
+- Fixture failure.
+- Harness execution error.
+- Missing configuration approval.
+- Equipment dependency.
+- Planned final SAT activity.
+
+Do not make application changes merely because evidence is unavailable.
+
+### 16.2 Correction
+
+Develop the narrowest appropriate correction.
+
+Preserve:
+
+- Existing production integrations.
+- Historian configuration.
+- Approved process parameters.
+- Existing application architecture.
+- Validated security behavior.
+- Existing historical records.
+- Unaffected project resources.
+
+Execute applicable isolated regression tests.
+
+### 16.3 Selective publication
+
+Before authorized production publication:
+
+- Confirm exact resource differences.
+- Confirm application dependencies.
+- Verify active batches and acquisition state.
+- Verify equipment claim state.
+- Verify pending journal and report activity.
+- Capture protected native backups.
+- Record rollback instructions.
+
+Publish only affected validated resources.
+
+Do not restore the complete project unnecessarily.
+
+Do not restart services unnecessarily.
+
+Database schema changes, site security changes, physical equipment actions or changes outside existing authorization require their applicable separate approval.
+
+If a specific correction cannot be published safely, preserve the tested candidate and continue other independent work.
+
+### 16.4 Post-publication verification
+
+Verify actual effective resource fingerprints.
+
+Retest the failed criterion and affected dependencies.
+
+Capture actual runtime evidence.
+
+If the correction introduces an unacceptable regression, apply the authorized resource-level rollback and verify restoration.
+
+Allow bounded corrective iterations.
+
+Do not engage in an endless diagnostic or remediation loop.
+
+Record any remaining reproducible failure in the final report.
+
+---
+
+## 17. SAT harness completion
+
+Extend the existing 07A.1 execution harness to incorporate the successful workflows from this commission.
+
+Do not rebuild the evidence index or test framework.
+
+Implement reusable automated execution for:
+
+- Isolated historian known-value testing.
+- Cross-system timestamp comparison.
+- Batch loading and competing starts.
+- Batch terminal transitions.
+- Claim integrity.
+- Runtime UID verification.
+- Journal recovery.
+- Populated report generation.
+- Report content verification.
+- Alarm regression.
+- Role-based transaction verification.
+- Passive inactivity observation.
+- Audit correlation.
+- SCADA data-quality verification.
+- CSV regression.
+- Authorized equipment-specific verification.
+
+Each automated workflow shall return structured assertion results and evidence references.
+
+Record:
+
+- Original SAT criterion.
+- Individual assertion.
+- Execution environment.
+- Expected result.
+- Actual result.
+- Result disposition.
+- Evidence location.
+- Execution timestamp.
+- Applicable resource fingerprint.
+- Test adapter.
+- Remaining prerequisite.
+- Cleanup disposition.
+
+Reserve manual receipts for genuinely manual, witnessed or approval-dependent activities.
+
+Do not rely on manually supplied evidence receipts for tests that the automated harness can execute.
+
+Demonstrate the actual working execution pathways for eligible tests.
+
+Preserve a separate clean full-SAT execution mode.
+
+Do not invoke the final full-SAT mode under this commission.
+
+---
+
+## 18. SAT disposition reconciliation
+
+Maintain one primary result for each of the original 99 SAT criteria.
+
+Preserve assertion-level partial results separately.
+
+Apply the following dispositions.
+
+### PASS
+
+Applicable prior evidence or newly executed testing demonstrates all acceptance requirements relevant to the stated engineering result.
+
+Where an engineering pass relies on previous or representative evidence, identify that limitation.
+
+### FAIL
+
+A recorded acceptance requirement failed and remains unresolved, or a new actual failure has been demonstrated.
+
+Distinguish newly reproduced defects from historical failures awaiting verification.
+
+### BLOCKED
+
+A currently required engineering test cannot proceed because a specific unresolved prerequisite is preventing execution.
+
+Identify the exact prerequisite and responsible party.
+
+### DEFERRED
+
+An activity is intentionally reserved for later equipment integration, controlled recovery, licensing, customer coordination, formal witnessing or final acceptance.
+
+Do not classify planned final SAT activities as current development blockers.
+
+### 18.1 Evidence-based closure
+
+Apply reasonable evidence-based closure using existing FAT, commissioning and subsequent SAT results.
+
+Do not require redundant execution when existing applicable evidence completely establishes an engineering requirement.
+
+Do not lower the original acceptance standard.
+
+Do not mark an incomplete isolated test as executed merely because normal production functionality has been demonstrated.
+
+Credit verified sub-assertions and clearly identify the remaining procedural verification.
+
+### 18.2 Formal acceptance separation
+
+All current results remain engineering progress results.
+
+Do not present them as newly executed formal SAT acceptance.
+
+Retain the clean final SAT as a separate future execution using fresh evidence.
+
+### 18.3 Expected closure opportunity
+
+The targeted scope includes up to 33 outstanding criteria:
+
+**Previously deferred:**
+
+SAT-003/2, SAT-005/2, SAT-007/1, SAT-007/2, SAT-009/3, SAT-010/1, SAT-010/2, SAT-011/1, SAT-011/2, SAT-011/3, SAT-016/3, SAT-017/1, SAT-017/2, SAT-019/1, SAT-021/2 and SAT-026/2.
+
+**Previously blocked:**
+
+SAT-014/1, SAT-014/2, SAT-014/3, SAT-015/3, SAT-018/2, SAT-020/3, SAT-022/1, SAT-024/2 and SAT-025/2.
+
+**Previously failed:**
+
+SAT-006/3, SAT-015/2, SAT-019/2, SAT-020/1, SAT-021/3, SAT-023/1, SAT-024/1 and SAT-025/1.
+
+These are closure opportunities, not mandatory predetermined passes.
+
+Reconcile each against the actual original protocol.
+
+Execute every independently eligible assertion.
+
+Update the actual disposition based on evidence.
+
+---
+
+## 19. Planned final SAT and turnover deferrals
+
+Do not consume additional development effort attempting to manufacture closure of formal acceptance requirements.
+
+Retain appropriate planned deferrals for:
+
+- SAT-001/3 — Human tester, verifier and witness arrangements.
+- SAT-002/3 — Permanent registration and licensing.
+- SAT-003/1 — Final approved as-built architecture.
+- SAT-004/3 — Customer administrator handoff.
+- SAT-008/2 — Final least-privilege authorization verification, if administrator confirmation remains outstanding.
+- SAT-008/3 — Approved historian configuration.
+- SAT-031/1 — Permanent production licensing.
+- SAT-031/2 — Site operational readiness approval.
+- SAT-031/3 — Accepted operational ownership and handoff.
+- SAT-032/2 — Customer deviation disposition.
+- SAT-032/3 — Formal acceptance signatures.
+
+Preserve any historical failure recorded for licensing.
+
+Classify current licensing readiness separately from application development.
+
+Prepare supporting evidence and documentation where available.
+
+Do not purchase licenses, sign on behalf of customer personnel or waive formal acceptance requirements.
+
+---
+
+## 20. Updated Word SAT protocol
+
+At commission conclusion, update the original editable Word SAT protocol.
+
+Use the latest reconciled ESE progress document as the immediate review baseline.
+
+Preserve:
+
+- Original document structure.
+- Headers and footers.
+- Revision history.
+- Original 33 test cases.
+- Original 99 acceptance criteria.
+- Test and acceptance wording.
+- Original approval blocks.
+- Independent verifier fields.
+- Required human signature fields.
+
+Populate the actual PASS / FAIL column with the supported engineering result, including BLOCKED or DEFERRED where appropriate.
+
+Update the Notes section with concise actual observations, supporting evidence references and remaining prerequisites.
+
+Identify whether each result is:
+
+- Retained applicable evidence.
+- Newly executed verification.
+- Corrected and retested.
+- Partially demonstrated.
+- Deferred for final SAT.
+- Blocked by a specific prerequisite.
+
+Use ESE — Electronic SAT Executor attribution for automated execution or electronic evidence review, clearly distinguished where applicable.
+
+Do not imply that ESE constitutes a validated electronic signature or human witness.
+
+Leave independent verification and formal approval fields unsigned.
+
+Generate one updated Word progress protocol.
+
+Do not generate a separate protocol for every test activity.
+
+---
+
+## 21. Design Specification review
+
+Update the existing tracked DS review using actual verified results from this commission.
+
+Preserve the original controlled Word document.
+
+Use tracked proposed changes and review comments where supported.
+
+Flag relevant areas involving:
+
+- Native MFCS OPC UA architecture.
+- UNICORN connection and operating-state behavior.
+- Updated equipment and workstation identity.
+- Customer-directed IP address corrections.
+- CSV acquisition architecture.
+- Equipment data-quality presentation.
+- Persistent parameter bubbles.
+- Historian sampling and trend configuration.
+- Timestamp and timezone handling.
+- Batch lifecycle transitions.
+- Immutable runtime execution identity.
+- Terminal-operation journal.
+- Recovery and reconciliation.
+- Equipment claim ownership.
+- Report parameter contract.
+- Runtime-specific report content.
+- Security authorization.
+- Inactivity timeout.
+- Alarm behavior.
+- Audit attribution.
+
+Only propose design changes supported by actual implementation evidence and applicable requirements.
+
+Do not silently alter an approved requirement to make an existing implementation pass.
+
+Identify changes requiring formal engineering or customer approval.
+
+Do not finalize the as-built DS prematurely while equipment integration remains incomplete.
+
+Generate one consolidated tracked DS review document.
+
+---
+
+## 22. Final production regression and preservation
+
+After all authorized corrections and targeted testing, execute a bounded final regression against affected shared resources.
+
+Verify that the commission did not unintentionally alter:
+
+- Existing commissioned MFCS connections.
+- Previously verified MFCS tag mappings.
+- Existing UNICORN configuration.
+- Production historian settings.
+- Previously verified historical paths.
+- Fifteen-minute default trend configuration.
+- Existing physical CSV interface enablement states.
+- Equipment parameter visibility.
+- Existing approved alarms.
+- Existing approved security roles.
+- Historical batch records.
+- Historical audit records.
+- Historical claim records.
+- Existing report identities.
+
+Do not rerun all 99 acceptance criteria.
+
+Do not repeat the entire 64-series and 79-trend assessment if the relevant resources remain unchanged.
+
+Use targeted readback, dependency comparisons and applicable existing evidence.
+
+Verify test resource disposition and cleanup.
+
+Retain test records according to approved retention and audit requirements.
+
+Do not delete test evidence or historical records solely to restore a previous row count.
+
+Capture final protected native configuration backups where production changes were published.
+
+Verify backup integrity and provide resource-level rollback references.
+
+---
+
+## 23. Consolidated development closeout report
+
+Produce one management-facing report answering the following questions.
+
+### 23.1 Primary conclusion
+
+Can the project now transition primarily to equipment integration?
+
+Provide one of the following supported conclusions:
+
+- Application development substantially complete.
+- Application development substantially complete with specifically identified verification dependencies.
+- Confirmed application defects remain.
+- Insufficient evidence to establish development completion.
+
+Support the conclusion with actual test results.
+
+### 23.2 SAT progress
+
+Report:
+
+- Starting criterion counts.
+- Ending criterion counts.
+- Newly passed criteria.
+- Retained applicable passes.
+- Confirmed failures.
+- Historical failures awaiting verification.
+- Active engineering blockers.
+- Planned final SAT deferrals.
+- Equipment-specific outstanding assertions.
+
+Reconcile the primary totals to exactly 99 criteria.
+
+Report supplemental CSV and regression results separately.
+
+Do not combine different test denominators into a misleading pass rate.
+
+### 23.3 Development remediation
+
+For every corrected defect, record:
+
+- Original issue.
+- Affected SAT and deficiency identifiers.
+- Exact corrected resource.
+- Root cause.
+- Correction summary.
+- Publication status.
+- Retest result.
+- Evidence reference.
+
+### 23.4 Remaining application defects
+
+List only actual unresolved application defects or explicitly identified candidate risks.
+
+For each, identify:
+
+- Reproducible failure.
+- Remaining correction.
+- Owner.
+- Required authorization.
+- Retest scope.
+
+Do not include routine licensing, signatures, unavailable devices or missing vendor files in the software development defect count.
+
+### 23.5 Remaining equipment integration
+
+Provide the current equipment readiness register.
+
+For each incomplete equipment instance, identify its exact next prerequisite.
+
+Distinguish:
+
+- Workstation access.
+- Vendor software configuration.
+- Certificate trust.
+- OPC UA connection.
+- Equipment identity.
+- OPC mapping.
+- Representative CSV file.
+- CSV mapping.
+- Operating-state verification.
+- Historian verification.
+- Customer-witnessed acceptance.
+
+### 23.6 Outstanding decisions
+
+Provide one consolidated list of any genuinely required owner, customer, administrator or vendor actions.
+
+Do not report previously resolved dependencies as new requests.
+
+---
+
+## 24. Required deliverables
+
+Generate one consolidated review package:
+
+`TBMC-COM07A.2-Consolidated-Development-Closeout-Review.zip`
+
+Include:
+
+01 — Executive Development Closeout Report
+
+02 — Starting and Final Engineering Readiness Summary
+
+03 — Original 99-Criterion Reconciliation Register
+
+04 — Updated Assertion-Level Evidence Ledger
+
+05 — Actual Targeted Test Execution Results
+
+06 — Corrected Defects and Root Cause Register
+
+07 — Effective Production Resource Changes
+
+08 — Selective Publication and Rollback Evidence
+
+09 — Historian and Time Verification
+
+10 — Batch Lifecycle, Claims and Recovery Evidence
+
+11 — Populated Reports and Preview Evidence
+
+12 — Alarm, Security and Audit Verification
+
+13 — SCADA and Configuration Verification
+
+14 — CSV Shared Engine Regression Results
+
+15 — Equipment Integration Readiness Register
+
+16 — Controlled Recovery Results
+
+17 — Updated Original Deficiency Register
+
+18 — Remaining Development Actions
+
+19 — Remaining Equipment Integration Actions
+
+20 — Remaining Client and Administrator Actions
+
+21 — Updated Automated SAT Harness
+
+22 — Actual Tested Execution Commands
+
+23 — Updated Word SAT ESE Progress Protocol
+
+24 — Updated Tracked Word DS Review
+
+25 — Production Backup and Preservation Verification
+
+26 — Final Clean SAT Execution Readiness
+
+27 — Evidence Index and SHA-256 Manifest
+
+Include only evidence relevant to this commission.
+
+Reference retained prior evidence by exact source, hash and path rather than unnecessarily duplicating large archives.
+
+Exclude credentials, unauthorized production records and sensitive backup contents from the transferable review ZIP.
+
+Retain protected originals in the approved site evidence location.
+
+Verify archive integrity and evidence references.
+
+---
+
+## 25. Completion criteria
+
+Commission 07A.2 is complete when all independently authorized and executable activities have been completed, including:
+
+- Applicable prior evidence reused.
+- Outstanding eligible SAT criteria tested.
+- Confirmed application defects corrected where authorized.
+- Validated corrections selectively published where authorized.
+- Failed assertions retested.
+- Affected regression tests completed.
+- Actual remaining dependencies identified.
+- Updated SAT dispositions established.
+- Updated Word SAT protocol generated.
+- Updated tracked DS review generated.
+- Reusable harness extended.
+- Test resources reconciled.
+- Production functionality preserved.
+- One consolidated report and evidence package delivered.
+
+A specific unavailable prerequisite may leave an individual activity incomplete.
+
+It shall not prevent completion of the remaining independent scope.
+
+Do not return another generic assessment of work already assessed.
+
+Do not return multiple independent commissions.
+
+Do not stop between workstreams to provide intermediate review packages.
+
+Do not conduct the full final SAT.
+
+The expected outcome is a stable production application with the smallest possible remaining development backlog and a clear transition to equipment-specific OPC UA and CSV integration.
+
+**Execute continuously through all authorized activities and return one consolidated final result.**
+
+**END OF COMMISSION 07A.2**
